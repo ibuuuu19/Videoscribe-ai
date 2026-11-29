@@ -14,13 +14,28 @@ import json
 from datetime import datetime
 from src.core.db import db_cursor
 
+_SCHEMA_OK = False
+
+
+def _ensure_schema():
+    """Migration idempotente : ajoute la colonne `folder` (dossiers de l'historique)."""
+    global _SCHEMA_OK
+    if _SCHEMA_OK:
+        return
+    try:
+        with db_cursor() as cur:
+            cur.execute("ALTER TABLE history ADD COLUMN IF NOT EXISTS folder TEXT")
+        _SCHEMA_OK = True
+    except Exception:
+        pass
+
 
 # ═══ Helpers ═══
 def _row_to_record(row):
     """Convertit une ligne SQL en dict (compatibilité JSON)."""
     (
         video_id, title, lang, notes, keywords, questions,
-        total_words, num_chunks, processing_time, date,
+        total_words, num_chunks, processing_time, date, folder,
     ) = row
 
     return {
@@ -34,6 +49,7 @@ def _row_to_record(row):
         "num_chunks": num_chunks or 0,
         "processing_time": processing_time or 0,
         "date": date.strftime("%d/%m/%Y %H:%M") if date else "",
+        "folder": folder or "",
     }
 
 
@@ -48,6 +64,7 @@ def _get_user_id(username):
 # ═══ CRUD ═══
 def get_history(username):
     """Retourne l'historique d'un utilisateur (plus récent en premier)."""
+    _ensure_schema()
     user_id = _get_user_id(username)
     if not user_id:
         return []
@@ -56,7 +73,7 @@ def get_history(username):
         cur.execute(
             """
             SELECT video_id, title, lang, notes, keywords, questions,
-                   total_words, num_chunks, processing_time, date
+                   total_words, num_chunks, processing_time, date, folder
             FROM history
             WHERE user_id = %s
             ORDER BY date DESC
@@ -70,6 +87,7 @@ def get_history(username):
 
 def save_analysis(username, record):
     """Sauvegarde une analyse dans l'historique."""
+    _ensure_schema()
     user_id = _get_user_id(username)
     if not user_id:
         return False
@@ -79,8 +97,8 @@ def save_analysis(username, record):
             """
             INSERT INTO history 
                 (user_id, video_id, title, lang, notes, keywords, questions,
-                 total_words, num_chunks, processing_time, date)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                 total_words, num_chunks, processing_time, date, folder)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 user_id,
@@ -94,6 +112,7 @@ def save_analysis(username, record):
                 record.get("num_chunks", 0),
                 record.get("processing_time", 0),
                 datetime.now(),
+                record.get("folder") or None,
             ),
         )
     return True
@@ -130,6 +149,28 @@ def delete_analysis(username, video_id, date):
             )
             """,
             (user_id, video_id, date),
+        )
+        return cur.rowcount > 0
+
+
+def set_folder(username, video_id, date, folder):
+    """Range UNE analyse dans un dossier (folder vide/None = retirer du dossier)."""
+    _ensure_schema()
+    user_id = _get_user_id(username)
+    if not user_id:
+        return False
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            UPDATE history SET folder = %s
+            WHERE id = (
+                SELECT id FROM history
+                WHERE user_id = %s AND video_id = %s
+                  AND to_char(date, 'DD/MM/YYYY HH24:MI') = %s
+                ORDER BY date DESC LIMIT 1
+            )
+            """,
+            (folder or None, user_id, video_id, date),
         )
         return cur.rowcount > 0
 

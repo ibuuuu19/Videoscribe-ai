@@ -17,11 +17,22 @@ from src.ui.storage import get_referral_code
 from src.payment import create_payment, check_payment
 from src.revenue_manager import record_revenue
 from src.notification_manager import notify
+from src.growth import trial_used, start_trial, check_promo, apply_discount, consume_promo
 
 
 # ═══════════════════════════════════════════════════════════════
 # FONCTION DE PAIEMENT BICTORYS (Checkout)
 # ═══════════════════════════════════════════════════════════════
+
+
+def _bictorys_base():
+    """Base API Bictorys selon st.secrets : BICTORYS_ENV = "production" | "test" (défaut : test).
+    BICTORYS_BASE_URL permet de forcer une URL précise."""
+    custom = st.secrets.get("BICTORYS_BASE_URL")
+    if custom:
+        return str(custom).rstrip("/")
+    env = str(st.secrets.get("BICTORYS_ENV", "test")).strip().lower()
+    return "https://api.bictorys.com" if env in ("production", "prod", "live") else "https://api.test.bictorys.com"
 
 def create_bictorys_checkout(amount, currency="XOF", country="SN", email="client@example.com"):
     """
@@ -32,7 +43,7 @@ def create_bictorys_checkout(amount, currency="XOF", country="SN", email="client
     if not api_key:
         return {"error": "Clé API Bictorys non configurée dans les secrets."}
 
-    url = "https://api.test.bictorys.com/pay/v1/charges"  # Mode test
+    url = f"{_bictorys_base()}/pay/v1/charges"
 
     headers = {
         "Content-Type": "application/json",
@@ -77,7 +88,7 @@ def verify_bictorys_payment(charge_id):
     if not api_key:
         return {"error": "Clé API Bictorys non configurée."}
 
-    url = f"https://api.test.bictorys.com/pay/v1/charges/{charge_id}"
+    url = f"{_bictorys_base()}/pay/v1/charges/{charge_id}"
     headers = {"X-Api-Key": api_key}
 
     try:
@@ -353,7 +364,10 @@ def render_premium():
                 
                 if result.get("status") == "success":
                     set_plan(_prem_user, plan_key, plan_days)
-                    price_paid = PLANS[plan_key]["annual"] if plan_days == 365 else PLANS[plan_key]["monthly"]
+                    price_paid = st.session_state.get("pending_price") or (PLANS[plan_key]["annual"] if plan_days == 365 else PLANS[plan_key]["monthly"])
+                    _pc = st.session_state.get("pending_promo")
+                    if _pc:
+                        consume_promo(_pc, _prem_user)
                     record_revenue(_prem_user, plan_key, price_paid, plan_days, "bictorys_auto")
                     notify(_prem_user, "card", f"Paiement de **${price_paid:g}** confirmé — formule {PLANS[plan_key]['name']} activée ({plan_days} j).")
                     sync_notif_cursor(_prem_user)
@@ -368,7 +382,7 @@ def render_premium():
             st.balloons()
         
         st.query_params.clear()
-        for k in ["pending_charge_ref", "pending_plan_key", "pending_plan_days"]:
+        for k in ["pending_charge_ref", "pending_plan_key", "pending_plan_days", "pending_price", "pending_promo"]:
             st.session_state.pop(k, None)
             
     elif status == "error" and not st.session_state.payment_processed:
@@ -392,6 +406,16 @@ def render_premium():
     <h1 style="margin:.5rem 0 .3rem;">{T("prem_title")}</h1>
     <p style="opacity:.7; max-width:52ch; margin:0 auto;">{T("prem_subtitle")}</p>
     </div>""", unsafe_allow_html=True)
+        if cur == "free" and not _prem_is_guest and not trial_used(_prem_user):
+            _tc1, _tc2, _tc3 = st.columns([2, 2, 2])
+            with _tc2:
+                if st.button("🎁  Essayer Premium gratuitement 7 jours", key="pm_trial", use_container_width=True, type="primary"):
+                    _ok, _msg = start_trial(_prem_user, cur)
+                    if _ok:
+                        notify(_prem_user, "card", _msg)
+                        st.balloons(); st.success(_msg + " Rechargez la page pour en profiter.")
+                    else:
+                        st.warning(_msg)
         t1, t2, t3 = st.columns([2,2,2])
         with t2: billing = st.radio("billing", [T("monthly"),T("annual")], horizontal=True, label_visibility="collapsed")
         is_annual = billing == T("annual")
@@ -420,11 +444,22 @@ def render_premium():
             price = info["annual"] if billing_sel == T("annual") else info["monthly"]
             days = 365 if billing_sel == T("annual") else 30
             _prem_display_name = _prem_user if _prem_user else "visiteur"
+            _list_price = price
+            _promo_pct = 0
+            if not _prem_is_guest:
+                _code = st.text_input("Code promo", key="promo_code", placeholder="Ex. BIENVENUE20", max_chars=30).strip()
+                if _code:
+                    _pok, _promo_pct, _pmsg = check_promo(_code, _prem_user)
+                    (st.success if _pok else st.error)(_pmsg)
+                    if not _pok:
+                        _promo_pct = 0
+                if _promo_pct:
+                    price = apply_discount(_list_price, _promo_pct)
             
             st.markdown(f"""
 <div class="pay-panel">
 <div class="pay-title">{ic("card",20)} {T("subscription")} — {info['name']}</div>
-<div class="pay-price">${price:g} <span>/ {days} jours</span></div>
+<div class="pay-price">${price:g} <span>/ {days} jours{f" · −{_promo_pct} %" if _promo_pct else ""}</span></div>
 </div>""", unsafe_allow_html=True)
             
             if _prem_is_guest:
@@ -453,6 +488,8 @@ def render_premium():
                             st.session_state.pending_charge_ref = result.get("merchant_ref")
                             st.session_state.pending_plan_key = key
                             st.session_state.pending_plan_days = days
+                            st.session_state.pending_price = price
+                            st.session_state.pending_promo = _code if _promo_pct else None   #type: ignore
                             st.session_state.pay_url = result["checkout_url"]
                             
                             st.markdown(f'<meta http-equiv="refresh" content="0; url={result["checkout_url"]}">', unsafe_allow_html=True)
@@ -529,19 +566,28 @@ Activation sous 24h ({days} jours).
     # ═══════════════════════════════════════════════════════════════
     # GRILLE DES PLANS
     # ═══════════════════════════════════════════════════════════════
+    _fr = st.session_state.get("cfg_lang", "fr") == "fr"
+    _N = {
+        "basique": [("Examen blanc (5 questions)", "Mock exam (5 questions)"), ("Dossiers pour l'historique (3)", "History folders (3)")],
+        "premium": [("Pack publication YouTube", "YouTube publishing pack"), ("Examen blanc complet (10 questions)", "Full mock exam (10 questions)"),
+                    ("Dossiers pour l'historique (10)", "History folders (10)")],
+        "premium_plus": [("Dossiers illimités", "Unlimited folders")],
+    }
+    def _nf(key):
+        return [a if _fr else b for a, b in _N.get(key, [])]
     plans_ui = [
     {"key":"free","icon":"spark","name":T("plan_free"),"tag":T("tag_free"),"monthly":0,"annual":0,"cta":T("get_free"),"hl":False,"plus":None,
      "accent":_A,"accent2":_A2,
      "features":[T("ff1"),T("ff2"),T("ff3"),T("ff4"),T("ff5")],"new_features":[T("ff6"),T("ff7")]},
     {"key":"basique","icon":"zap","name":T("plan_basic"),"tag":T("tag_basic"),"monthly":1.99,"annual":19,"cta":T("get_bas"),"hl":False,"plus":T("plan_free"),"plus_key":"plus_free",
      "accent":_A,"accent2":_A2,
-     "features":[T("fb1"),T("fb2"),T("fb3"),T("fb4"),T("fb5"),T("fb6")],"new_features":[T("fb7"),T("fb8"),T("fb9")]},
+     "features":[T("fb1"),T("fb2"),T("fb3"),T("fb4"),T("fb5"),T("fb6")],"new_features":[T("fb7"),T("fb8"),T("fb9")] + _nf("basique")},
     {"key":"premium","icon":"star","name":T("plan_premium"),"tag":T("tag_premium"),"monthly":4.99,"annual":49,"cta":T("get_prem"),"hl":True,"plus":T("plan_basic"),"plus_key":"plus_basic",
      "accent":_A,"accent2":_A2,
-     "features":[T("fp1"),T("fp2"),T("fp3"),T("fp4"),T("fp5"),T("fp6")],"new_features":[T("fp7"),T("fp8"),T("fp9"),T("fp10"),T("fp11")]},
+     "features":[T("fp1"),T("fp2"),T("fp3"),T("fp4"),T("fp5"),T("fp6")],"new_features":[T("fp7"),T("fp8"),T("fp9"),T("fp10"),T("fp11")] + _nf("premium")},
     {"key":"premium_plus","icon":"crown","name":T("plan_plus"),"tag":T("tag_plus"),"monthly":9.99,"annual":99,"cta":T("get_plus"),"hl":False,"plus":T("plan_premium"),"plus_key":"plus_premium",
      "accent":_A,"accent2":_A2,
-     "features":[T("fx1"),T("fx2"),T("fx3"),T("fx4"),T("fx5"),T("fx6"),T("fx7"),T("fx8")],"new_features":[T("fx9"),T("fx10"),T("fx11"),T("fx12"),T("fx13")]},
+     "features":[T("fx1"),T("fx2"),T("fx3"),T("fx4"),T("fx5"),T("fx6"),T("fx7"),T("fx8")],"new_features":[T("fx9"),T("fx10"),T("fx11"),T("fx12"),T("fx13")] + _nf("premium_plus")},
     ]
     with st.container(key="pm_desk_grid"):
         cols = st.columns(4, gap="medium")

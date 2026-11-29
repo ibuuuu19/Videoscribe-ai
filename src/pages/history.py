@@ -171,6 +171,52 @@ def _delete_one(user: str, h: dict) -> bool:
         return False
 
 
+_FOLDER_LIMIT = {0: 0, 1: 3, 2: 10}  # Gratuit / Basique / Premium ; Premium+ (3) = illimité
+_NONE = "— Aucun —"
+
+
+def _folder_limit(tier: int):
+    return None if tier >= 3 else _FOLDER_LIMIT.get(tier, 0)
+
+
+def _move(user: str, h: dict, folder: str) -> None:
+    """Callback : range l'analyse dans un dossier (vide = retirer)."""
+    from src import history_manager as _hm
+    from src.ui import fast as _fast
+    fn = getattr(_hm, "set_folder", None)
+    ok = False
+    if callable(fn):
+        try:
+            ok = bool(fn(user, h.get("video_id"), h.get("date"), folder))
+        except Exception:
+            ok = False
+    try:
+        _fast.clear()
+    except Exception:
+        pass
+    st.toast(("Déplacé vers « %s »" % folder) if (ok and folder) else ("Retiré du dossier" if ok else "Déplacement impossible"))
+
+
+def _on_pick(user: str, h: dict, key: str) -> None:
+    v = st.session_state.get(key, _NONE)
+    if v and v != _NONE:
+        _move(user, h, v)
+    else:
+        _move(user, h, "")
+
+
+def _on_new(user: str, h: dict, key: str, folders: list, tier: int) -> None:
+    name = " ".join(str(st.session_state.get(key, "")).split())[:30]
+    if not name:
+        return
+    lim = _folder_limit(tier)
+    if name not in folders and lim is not None and len(folders) >= lim:
+        st.toast("Limite de dossiers atteinte pour votre formule")
+        return
+    st.session_state[key] = ""
+    _move(user, h, name)
+
+
 def _ask_delete(key: str) -> None:
     st.session_state["hist_del_ask"] = key
 
@@ -241,8 +287,15 @@ def render_historique(user: str, tier: int) -> None:
     if tier == 0 and len(hist) > 10:
         _md(f'<div class="vh-w"><div class="vh-sub" style="margin:0 0 .8rem">{_html.escape(T("plan_free"))} : 10 / {len(hist)}</div></div>')
 
+    folders = sorted({h.get("folder") for h in hist if h.get("folder")})
+    sel_folder = ""
+    if tier >= 1 and folders:
+        pick = st.selectbox("Dossier", ["Tous les dossiers"] + folders, key="hist_folder_filter", label_visibility="collapsed")
+        sel_folder = "" if pick == "Tous les dossiers" else pick
+
     shown = []
     for h in hist:
+        if sel_folder and h.get("folder") != sel_folder: continue
         if flt == opt_fav and h.get("video_id") not in favs: continue
         if flt == opt_week and _parse(h) < week_ago: continue
         if q and q not in str(h).lower(): continue
@@ -271,7 +324,8 @@ def render_historique(user: str, tier: int) -> None:
         is_fav = vid in favs
         title = _html.escape(h.get("title") or f"Résumé — {vid}")
         meta = (f'{h.get("date","")} • {str(h.get("lang","")).upper()} • '
-                f'{h.get("total_words",0):,} {T("words")} • {h.get("processing_time",0)} s')
+                f'{h.get("total_words",0):,} {T("words")} • {h.get("processing_time",0)} s'
+                + (f' • 📁 {h["folder"]}' if h.get("folder") else ''))
         thumb = (f'<img src="https://i.ytimg.com/vi/{_html.escape(vid)}/mqdefault.jpg" alt="" loading="lazy">') if vid else ""
         _md(f'''<div class="vh-w"><div class="vh-card">
           <div class="vh-thumb">▶{thumb}</div>
@@ -287,6 +341,18 @@ def render_historique(user: str, tier: int) -> None:
                 with st.popover("⋮", use_container_width=True, key=f"hmenu_{i}") if _supports_key() else st.popover("⋮", use_container_width=True):
                     st.button(("☆  Retirer des favoris" if is_fav else "⭐  Ajouter aux favoris"), key=f"hfav_{i}", use_container_width=True,
                               on_click=toggle_fav, args=(user, vid))
+                    if tier >= 1:
+                        cur_f = h.get("folder") or _NONE
+                        opts = [_NONE] + folders
+                        kf = f"hfold_{i}"
+                        st.selectbox("📁 Dossier", opts, index=opts.index(cur_f) if cur_f in opts else 0, key=kf,
+                                     on_change=_on_pick, args=(user, h, kf))
+                        kn = f"hnew_{i}"
+                        st.text_input("Nouveau dossier", key=kn, placeholder="Nom du dossier", max_chars=30)
+                        st.button("＋ Créer et déplacer", key=f"hmk_{i}", use_container_width=True,
+                                  on_click=_on_new, args=(user, h, kn, folders, tier))
+                    else:
+                        st.caption("🔒 Dossiers — formule Basique")
                     if vid:
                         st.link_button("▶  Voir sur YouTube", f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
                     st.button("🗑  Supprimer", key=f"hdel_{i}", use_container_width=True, on_click=_ask_delete, args=(key_id,))
