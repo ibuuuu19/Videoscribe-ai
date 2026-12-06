@@ -16,6 +16,7 @@ import streamlit as st
 from src.ui.i18n import T
 from src.ui.layout import render_footer
 from src.ui.mobile import theme_tokens
+from src.ui.widget_fix import apply_widget_fix  # type: ignore[import-not-found]
 from src.ui.fast import get_history, clear_history
 from src.ui.fast import load_favs, toggle_fav
 
@@ -242,6 +243,7 @@ def _confirm_delete(user: str, h: dict) -> None:
 
 
 def render_historique(user: str, tier: int) -> None:
+    apply_widget_fix()
     t = theme_tokens()
     css = _CSS
     _dark = str(t.get("ink", "")).upper().startswith("#F")

@@ -8,6 +8,7 @@ Intégration (page d'analyse, dans le bloc des outils créateurs) :
 
 import streamlit as st
 
+from src.ui.widget_fix import apply_widget_fix  # type: ignore[import-not-found]
 from src.ui.llm_tools import ask_json, notes_text  # type: ignore[import-not-found]
 try:
     from src.ui.textfix import fix_note  # type: ignore[import-not-found]
@@ -39,6 +40,7 @@ def _as_text(d: dict) -> str:
 def render_publish_pack(result: dict, tier: int, header: bool = True) -> None:
     if not result:
         return
+    apply_widget_fix()
     if header:
         st.markdown("### 🚀 Pack publication YouTube")
     if tier < 2:

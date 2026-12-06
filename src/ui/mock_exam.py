@@ -12,6 +12,7 @@ import time
 import streamlit as st
 import streamlit.components.v1 as components
 
+from src.ui.widget_fix import apply_widget_fix  # type: ignore[import-not-found]
 from src.ui.llm_tools import ask_json, notes_text  # type: ignore[import-not-found]
 
 _SYS = (
@@ -47,6 +48,7 @@ def _timer(deadline: float) -> None:
 def render_mock_exam(result: dict, tier: int, user: str = "", header: bool = True) -> None:
     if not result:
         return
+    apply_widget_fix()
     if header:
         st.markdown("### 📝 Examen blanc chronométré")
     if tier < 1:

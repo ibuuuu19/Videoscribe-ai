@@ -13,7 +13,8 @@ Avantages :
 
 import sys
 from unittest.mock import MagicMock
-
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # ═══════════════════════════════════════════════════════════════
 # MOCK DES MODULES EXTERNES LOURDS

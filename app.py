@@ -667,6 +667,15 @@ if st.session_state.user is None:
 # ═══════════════ SIDEBAR ═══════════════
 user = st.session_state.user; role = st.session_state.get("role", "client"); is_guest = role == "visiteur"
 tier = 3 if role == "admin" else (0 if is_guest else get_tier(user))
+# ── Rappels de fin d'essai / d'abonnement (une fois par session ; chaque rappel n'est envoyé qu'une fois par échéance) ──
+if not is_guest and not st.session_state.get("_reminders_done"):
+    st.session_state["_reminders_done"] = True
+    try:
+        from src.growth import run_reminders
+        if run_reminders(user, list_users().get(user, {})):
+            _fast.clear()   # rafraîchit le compteur de notifications
+    except Exception as _e:
+        print(f"[reminders] ignoré ({type(_e).__name__}: {_e})", flush=True)
 from src.ui.sidebar_rail import inject as _inject_rail
 _inject_rail(st.session_state.get("cfg_accent", "#2E6DB4"))
 
