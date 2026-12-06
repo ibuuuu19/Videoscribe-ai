@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 from typing import Any
 
 
@@ -28,7 +29,7 @@ def ask_json(system: str, user: str, quality: bool = True, max_tokens: int = 350
     create: Any = client.chat.completions.create
     kw: dict = dict(model=model, temperature=0.3, max_tokens=max_tokens,
                     messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             try:
                 resp = create(**kw, reasoning_effort="low")
@@ -41,6 +42,9 @@ def ask_json(system: str, user: str, quality: bool = True, max_tokens: int = 350
             m = re.search(r"\{.*\}", raw, re.S)
             if m:
                 return json.loads(m.group(0))
-        except Exception:
+        except Exception as e:
+            msg = str(e).lower()
+            if any(k in msg for k in ("429", "rate", "timeout", "503", "overloaded", "connection")):
+                time.sleep(1.5 * (attempt + 1))   # limite de débit / réseau : on patiente puis on réessaie
             continue
     return None

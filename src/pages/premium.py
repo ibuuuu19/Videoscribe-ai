@@ -4,6 +4,7 @@ Page Premium — Formules tarifaires et gestion des achats.
 
 import streamlit as st
 import streamlit.components.v1 as _components
+import time
 import uuid
 import requests
 
@@ -25,13 +26,46 @@ from src.growth import trial_used, start_trial, check_promo, apply_discount, con
 # ═══════════════════════════════════════════════════════════════
 
 
+def _secret(key, default=None):
+    try:
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
+def _friendly_error(e):
+    """Message clair pour l'utilisateur (le détail technique reste dans les logs)."""
+    print(f"[bictorys] {type(e).__name__}: {e}", flush=True)
+    code = getattr(getattr(e, "response", None), "status_code", None)
+    if isinstance(e, requests.exceptions.Timeout):
+        return "Bictorys met trop de temps à répondre. Réessayez dans un instant."
+    if isinstance(e, requests.exceptions.ConnectionError):
+        return "Connexion à Bictorys impossible. Vérifiez votre réseau puis réessayez."
+    if code in (401, 403):
+        return "Paiement indisponible (clé API refusée ou compte marchand non activé)."
+    if code == 404:
+        return "Transaction introuvable chez Bictorys."
+    if code and code >= 500:
+        return "Bictorys rencontre un incident momentané. Réessayez plus tard."
+    return "Le paiement n'a pas pu être lancé. Réessayez ou utilisez le paiement manuel."
+
+
+_OK = {"success", "succeeded", "successful", "completed", "paid", "approved"}
+_PENDING = {"pending", "processing", "initiated", "created", "in_progress"}
+
+
+def _norm_status(s):
+    s = str(s or "").strip().lower()
+    return "success" if s in _OK else ("pending" if s in _PENDING else s)
+
+
 def _bictorys_base():
     """Base API Bictorys selon st.secrets : BICTORYS_ENV = "production" | "test" (défaut : test).
     BICTORYS_BASE_URL permet de forcer une URL précise."""
-    custom = st.secrets.get("BICTORYS_BASE_URL")
+    custom = _secret("BICTORYS_BASE_URL")
     if custom:
         return str(custom).rstrip("/")
-    env = str(st.secrets.get("BICTORYS_ENV", "test")).strip().lower()
+    env = str(_secret("BICTORYS_ENV", "test")).strip().lower()
     return "https://api.bictorys.com" if env in ("production", "prod", "live") else "https://api.test.bictorys.com"
 
 def create_bictorys_checkout(amount, currency="XOF", country="SN", email="client@example.com"):
@@ -39,7 +73,7 @@ def create_bictorys_checkout(amount, currency="XOF", country="SN", email="client
     Crée une session de paiement Bictorys (mode Checkout).
     Retourne un dict avec 'checkout_url' ou 'error'.
     """
-    api_key = st.secrets.get("BICTORYS_PUBLIC_KEY")
+    api_key = _secret("BICTORYS_PUBLIC_KEY")
     if not api_key:
         return {"error": "Clé API Bictorys non configurée dans les secrets."}
 
@@ -76,7 +110,7 @@ def create_bictorys_checkout(amount, currency="XOF", country="SN", email="client
             return {"checkout_url": data["link"], "merchant_ref": merchant_ref}
         return {"data": data, "merchant_ref": merchant_ref}
     except requests.exceptions.RequestException as e:
-        return {"error": str(e)}
+        return {"error": _friendly_error(e)}
     
     
 def verify_bictorys_payment(charge_id):
@@ -84,22 +118,28 @@ def verify_bictorys_payment(charge_id):
     Vérifie le statut d'un paiement Bictorys via l'API.
     Retourne le statut ("success", "pending", "error") ou un dict d'erreur.
     """
-    api_key = st.secrets.get("BICTORYS_PUBLIC_KEY")
+    api_key = _secret("BICTORYS_PUBLIC_KEY")
     if not api_key:
         return {"error": "Clé API Bictorys non configurée."}
 
     url = f"{_bictorys_base()}/pay/v1/charges/{charge_id}"
     headers = {"X-Api-Key": api_key}
 
-    try:
-        response = requests.get(url, headers=headers, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-        
-        status = data.get("status") or data.get("data", {}).get("status")
-        return {"status": status, "raw": data}
-    except requests.exceptions.RequestException as e:
-        return {"error": str(e)}
+    last = None
+    for attempt in range(3):          # lecture seule : on peut réessayer sans risque
+        try:
+            response = requests.get(url, headers=headers, timeout=20)
+            response.raise_for_status()
+            data = response.json()
+            status = data.get("status") or data.get("data", {}).get("status")
+            return {"status": _norm_status(status), "raw": data}
+        except requests.exceptions.RequestException as e:
+            last = e
+            code = getattr(getattr(e, "response", None), "status_code", None)
+            if code and code < 500 and code != 429:
+                break                  # erreur définitive (401, 404…) : inutile de réessayer
+            time.sleep(1.2 * (attempt + 1))
+    return {"error": _friendly_error(last)}
 
 # ═══════════════════════════════════════════════════════════════
 # STYLE : couleur du thème + feuille d'abonnement mobile (façon X)
@@ -489,7 +529,7 @@ def render_premium():
                             st.session_state.pending_plan_key = key
                             st.session_state.pending_plan_days = days
                             st.session_state.pending_price = price
-                            st.session_state.pending_promo = _code if _promo_pct else None   #type: ignore
+                            st.session_state.pending_promo = _code if _promo_pct else None  #type: ignore
                             st.session_state.pay_url = result["checkout_url"]
                             
                             st.markdown(f'<meta http-equiv="refresh" content="0; url={result["checkout_url"]}">', unsafe_allow_html=True)

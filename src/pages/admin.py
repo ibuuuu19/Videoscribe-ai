@@ -27,6 +27,8 @@ from src.history_manager import get_history, clear_history
 from src.revenue_manager import record_revenue, get_revenues
 from src.contact_manager import get_messages, mark_read, delete_message
 from src.notification_manager import notify
+from src.growth import (list_promos, create_promo, delete_promo, list_trials,
+                        DURATIONS, plan_days, is_lifetime, reset_reminders)
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -59,10 +61,20 @@ def render_admin():
     for uname, u in users.items():
         try:
             hist = get_history(uname); pl = get_plan(uname)
+            _is_adm = u.get("role") == "admin"
+            _exp_raw = u.get("premium_expires")
+            if _is_adm:
+                _plan_lbl, _exp_lbl = "Premium+ (admin)", "Permanent"
+            elif pl != "free":
+                _plan_lbl = PLANS[pl]["name"]
+                _exp_lbl = "À vie" if is_lifetime(_exp_raw) else str(_exp_raw or "")[:10] or "—"
+            else:
+                _plan_lbl, _exp_lbl = "Gratuit", "—"
             rows.append({
                 "Utilisateur": uname,
                 "Rôle": u.get("role", "client"),
-                "Plan": PLANS[pl]["name"] if pl != "free" else "Gratuit",
+                "Plan": _plan_lbl,
+                "Expire le": _exp_lbl,
                 "Email": u.get("email") or "—",
                 "Créé le": u.get("created_at", "")[:10],
                 "Analyses": len(hist),
@@ -74,7 +86,7 @@ def render_admin():
             continue
 
     # ✅ DataFrame avec colonnes par défaut si vide (évite KeyError plus bas)
-    _cols = ["Utilisateur", "Rôle", "Plan", "Email", "Créé le", "Analyses", "Temps (s)", "Statut"]
+    _cols = ["Utilisateur", "Rôle", "Plan", "Expire le", "Email", "Créé le", "Analyses", "Temps (s)", "Statut"]
     df_users = pd.DataFrame(rows, columns=_cols) if rows else pd.DataFrame(columns=_cols)
 
     clients = {u: d for u, d in users.items() if d.get("role") != "admin"}
@@ -89,8 +101,8 @@ def render_admin():
     if not users:
         st.warning("⚠️ Base de données indisponible — mode dégradé (aucun client chargé)")
 
-    tab_stats, tab_clients, tab_create, tab_msgs = st.tabs([
-        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs")
+    tab_stats, tab_clients, tab_create, tab_msgs, tab_promo, tab_subs = st.tabs([
+        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs"), "Promos & essais", "Abonnements"
     ])
     with tab_stats:
         c1,c2,c3,c4,c5 = st.columns(5)
@@ -165,6 +177,131 @@ def render_admin():
                     with b2:
                         if st.button("Suppr", key=f"del_{m['id']}"): delete_message(m['id']); st.rerun()
         else: st.caption("—")
+    with tab_promo:
+        st.subheader("Codes promo")
+        with st.form("promo_form", clear_on_submit=True):
+            p1, p2, p3, p4 = st.columns([2, 1, 1, 1.4])
+            pc = p1.text_input("Code", placeholder="BIENVENUE20", max_chars=30)
+            pp = p2.number_input("Remise %", min_value=1, max_value=90, value=20)
+            pm = p3.number_input("Utilisations max (0 = illimité)", min_value=0, value=0)
+            pe = p4.date_input("Expire le (optionnel)", value=None)
+            if st.form_submit_button("Créer / mettre à jour", use_container_width=True):
+                if pc.strip():
+                    create_promo(pc, int(pp), int(pm), pe.isoformat() if pe else "")
+                    st.success(f"Code {pc.strip().upper()} enregistré.")
+                    st.rerun()
+                else:
+                    st.error("Saisissez un code.")
+        try:
+            promos = list_promos()
+        except Exception:
+            promos = []
+            st.warning("Codes promo indisponibles pour le moment.")
+        if promos:
+            st.dataframe(pd.DataFrame([{"Code": p["code"], "Remise": f'{p["percent"]} %', "Utilisé": f'{p["uses"]}' + (f' / {p["max_uses"]}' if p["max_uses"] else ""),
+                                        "Expire": p["expires"] or "—"} for p in promos]), use_container_width=True, hide_index=True)
+            d1, d2 = st.columns([3, 1])
+            to_del = d1.selectbox("Supprimer un code", [p["code"] for p in promos], key="promo_del_sel")
+            if d2.button("Supprimer", key="promo_del_btn", use_container_width=True):
+                delete_promo(to_del); st.rerun()
+        else:
+            st.caption("Aucun code promo.")
+        st.markdown("---")
+        st.subheader("Essais Premium 7 jours")
+        try:
+            trials = list_trials()
+        except Exception:
+            trials = []
+        st.metric("Essais démarrés", len(trials))
+        if trials:
+            conv = sum(1 for t in trials if get_plan(t["user"]) != "free")
+            st.caption(f"{conv} compte(s) avec une formule active parmi ceux ayant fait l'essai.")
+            st.dataframe(pd.DataFrame([{"Utilisateur": t["user"], "Début": t["started"], "Plan actuel": PLANS[get_plan(t["user"])]["name"] if get_plan(t["user"]) != "free" else "Gratuit"} for t in trials]),
+                         use_container_width=True, hide_index=True)
+    with tab_subs:
+        st.subheader("Attribuer une formule")
+        st.caption("Offrir un plan, activer « à vie », prolonger ou mettre fin à une formule — pour un client ou pour vous-même.")
+        _flash_msg = st.session_state.pop("_admin_flash", None)
+        if _flash_msg:
+            st.success(_flash_msg)
+        _targets = list(users.keys())
+        if _targets:
+            _me = st.session_state.get("user")
+            _idx = _targets.index(_me) if _me in _targets else 0
+            sb_user = st.selectbox("Compte", _targets, index=_idx, key="sb_user",
+                                   format_func=lambda x: f"{x} (admin)" if users[x].get("role") == "admin" else x)
+            _cur_plan = get_plan(sb_user)
+            _exp = users[sb_user].get("premium_expires")
+            _cur_name = PLANS[_cur_plan]["name"] if _cur_plan != "free" else "Gratuit"
+            if users[sb_user].get("role") == "admin":
+                st.info("Compte administrateur : accès Premium+ permanent, quelle que soit la formule enregistrée.")
+            elif _cur_plan != "free" and _exp:
+                st.info(f"Formule actuelle : **{_cur_name}** — " + ("**à vie**" if is_lifetime(_exp) else f"jusqu'au **{str(_exp)[:10]}**"))
+            else:
+                st.info(f"Formule actuelle : **{_cur_name}**")
+            plan_opts = ["free", "basique", "premium", "premium_plus"]
+            s1, s2 = st.columns(2)
+            sb_plan = s1.selectbox("Formule", plan_opts, index=plan_opts.index(_cur_plan), key="sb_plan",
+                                   format_func=lambda p: PLANS[p]["name"] if p != "free" else "Gratuit")
+            sb_dur = s2.selectbox("Durée", list(DURATIONS.keys()) + ["Personnalisé", "Jusqu'à une date"], index=1, key="sb_dur",
+                                  disabled=(sb_plan == "free"))
+            sb_custom, sb_until = 0, None
+            if sb_plan != "free" and sb_dur == "Personnalisé":
+                sb_custom = st.number_input("Nombre de jours", min_value=1, max_value=36500, value=45, key="sb_custom")
+            if sb_plan != "free" and sb_dur == "Jusqu'à une date":
+                sb_until = st.date_input("Jusqu'au", key="sb_until")
+            o1, o2 = st.columns(2)
+            sb_notify = o1.checkbox("Notifier l'utilisateur", value=True, key="sb_notify")
+            sb_rev = o2.checkbox("Enregistrer comme revenu (paiement manuel)", value=False, key="sb_rev",
+                                 disabled=(sb_plan == "free"), help="À cocher seulement si le client a réellement payé (Wave, Orange Money…).")
+            sb_amount = 0.0
+            if sb_rev and sb_plan != "free":
+                sb_amount = st.number_input("Montant encaissé ($)", min_value=0.0, value=float(PLANS[sb_plan]["monthly"]), step=0.5, key="sb_amount")
+            if st.button("Appliquer", key="sb_apply", type="primary", use_container_width=True):
+                if sb_plan == "free":
+                    set_plan(sb_user, "free", 0)
+                    msg_u = "Votre formule a été remise sur Gratuit."
+                    _flash = f"{sb_user} : formule Gratuit."
+                else:
+                    days = plan_days(sb_dur, int(sb_custom or 0), sb_until)
+                    set_plan(sb_user, sb_plan, days)
+                    life = days >= 36500
+                    when = "à vie" if life else f"pour {days} jour(s)"
+                    if sb_rev and sb_amount > 0:
+                        record_revenue(sb_user, sb_plan, sb_amount, days, "manuel")
+                    msg_u = f"La formule {PLANS[sb_plan]['name']} vous a été attribuée {when}."
+                    _flash = f"{sb_user} : {PLANS[sb_plan]['name']} {when}."
+                try:
+                    reset_reminders(sb_user)       # nouvelle échéance → nouveaux rappels
+                except Exception:
+                    pass
+                if sb_notify:
+                    notify(sb_user, "card", msg_u)
+                try:
+                    from src.ui import fast as _fast_admin
+                    _fast_admin.clear()
+                except Exception:
+                    pass
+                st.session_state["_admin_flash"] = _flash
+                st.rerun()          # recharge les données : tableau, formule actuelle, compteurs
+            st.markdown("---")
+            st.caption("Outils de test")
+            t1, t2 = st.columns(2)
+            if t1.button("Simuler « expire demain »", key="sb_sim", use_container_width=True,
+                         help="Met la formule actuelle (si payante) à 1 jour et efface les rappels, pour tester la notification."):
+                if _cur_plan == "free":
+                    st.warning("Ce compte n'a pas de formule payante à raccourcir.")
+                else:
+                    set_plan(sb_user, _cur_plan, 1); reset_reminders(sb_user)
+                    st.session_state["_admin_flash"] = "Expiration fixée à demain. Reconnectez ce compte pour voir le rappel."
+                    try:
+                        from src.ui import fast as _fast_admin
+                        _fast_admin.clear()
+                    except Exception:
+                        pass
+                    st.rerun()
+            if t2.button("Effacer les rappels envoyés", key="sb_rst", use_container_width=True):
+                reset_reminders(sb_user); st.success("Rappels effacés.")
+        else:
+            st.info("Aucun compte.")
     render_footer(compact=True)
-    
-
