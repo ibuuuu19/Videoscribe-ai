@@ -52,6 +52,23 @@ def delete_analysis(username, video_id, date):
     return True
 
 
+def set_folder(username, video_id, date, folder):
+    """Range UNE analyse dans un dossier (folder vide/None = retirer du dossier)."""
+    h = get_history(username)
+    done = False
+    for x in h:
+        if x.get("video_id") == video_id and x.get("date") == date:
+            if folder:
+                x["folder"] = folder
+            else:
+                x.pop("folder", None)
+            done = True
+            break
+    if done:
+        rewrite_history(username, h)
+    return done
+
+
 def trim_history(username, keep=10):
     h = get_history(username)
     if len(h) > keep:
@@ -80,6 +97,7 @@ if _use_database():
     save_analysis = _db.save_analysis  # type: ignore[assignment]
     clear_history = _db.clear_history  # type: ignore[assignment]
     count_today = _db.count_today
+    set_folder = _db.set_folder  # type: ignore[assignment]
     trim_history = _db.trim_history
 
     if hasattr(_db, "delete_analysis"):
