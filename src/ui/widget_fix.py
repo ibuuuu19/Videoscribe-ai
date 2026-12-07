@@ -50,6 +50,17 @@ html body .stApp [data-testid="stTextInput"] input, html body .stApp [data-testi
 html body .stApp [data-testid="stTextInput"] input::placeholder, html body .stApp [data-testid="stTextArea"] textarea::placeholder { color:#6B7A99 !important; -webkit-text-fill-color:#6B7A99 !important; opacity:1 !important; }
 html body .stApp [data-testid="stWidgetLabel"] p, html body .stApp [data-testid="stWidgetLabel"] label { color:#0F1A2E !important; }
 html body .stApp [data-testid="stCaptionContainer"], html body .stApp [data-testid="stCaptionContainer"] p { color:#4A5A7A !important; }
+/* Contenu des popovers (rendu hors de .stApp, donc sélecteurs sans .stApp) */
+html body [data-testid="stPopoverBody"] { background:#FFFFFF !important; color:#0F1A2E !important; }
+html body [data-testid="stPopoverBody"] [data-testid="stSelectbox"] [role="group"], html body [data-testid="stPopoverBody"] [data-baseweb="select"] > div { background:#FFFFFF !important; border:1.5px solid rgba(15,26,46,.18) !important; }
+html body [data-testid="stPopoverBody"] [data-testid="stSelectbox"] *, html body [data-testid="stPopoverBody"] [data-baseweb="select"] * { color:#0F1A2E !important; -webkit-text-fill-color:#0F1A2E !important; }
+html body [data-testid="stPopoverBody"] [data-testid="stSelectbox"] svg { fill:#4A5A7A !important; color:#4A5A7A !important; }
+html body [data-testid="stPopoverBody"] input, html body [data-testid="stPopoverBody"] textarea { background:#FFFFFF !important; color:#0F1A2E !important; -webkit-text-fill-color:#0F1A2E !important; }
+html body [data-testid="stPopoverBody"] input::placeholder { color:#6B7A99 !important; -webkit-text-fill-color:#6B7A99 !important; opacity:1 !important; }
+html body [data-testid="stPopoverBody"] [data-testid="stWidgetLabel"] p, html body [data-testid="stPopoverBody"] label p { color:#0F1A2E !important; }
+html body [data-testid="stPopoverBody"] button[kind="secondary"], html body [data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] { background:#FFFFFF !important; border:1.5px solid rgba(15,26,46,.18) !important; }
+html body [data-testid="stPopoverBody"] button[kind="secondary"] p, html body [data-testid="stPopoverBody"] [data-testid="stBaseButton-secondary"] p { color:#0F1A2E !important; -webkit-text-fill-color:#0F1A2E !important; font-weight:700 !important; }
+html body [data-testid="stPopoverBody"] [data-testid="stBaseButton-primary"] p { color:#FFFFFF !important; }
 </style>
 """
 
