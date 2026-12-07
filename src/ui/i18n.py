@@ -1,169 +1,172 @@
 """
-Module i18n — Traductions multilingues (FR / EN / ES / DE).
+Traductions (FR / EN / ES / DE) des fonctions ajoutées : dossiers d'historique, essai + code promo,
+examen blanc, pack publication YouTube.
 
-Extrait de app.py pour :
-- Alléger app.py (le dict I18N fait ~50 lignes ultra-condensées)
-- Permettre la réutilisation dans d'autres modules
-- Faciliter l'ajout de nouvelles langues
+    from src.ui.i18n_new import TN
+    TN("n_folder")                      # texte dans la langue active (cfg_lang)
+    TN("n_moved_to", name="Business")   # avec variables {name}
 
-Usage:
-    from src.ui.i18n import LANGS, I18N, T
-    label = T("home")  # → "Accueil" (ou la traduction selon la langue active)
+TN() cherche d'abord ici, puis dans I18N (src.ui.i18n), puis renvoie le français, puis la clé.
+Aucune modification de i18n.py n'est nécessaire.
 """
 
 import streamlit as st
 
-
-# ═══════════════════════════════════════════════════════════════
-# LANGUES DISPONIBLES
-# ═══════════════════════════════════════════════════════════════
-
-LANGS = {
-    "fr": "Français",
-    "en": "English",
-    "es": "Español",
-    "de": "Deutsch",
+NEW = {
+"fr": {
+ # Historique / dossiers
+ "n_all": "Tout", "n_all_folders": "Tous les dossiers", "n_none": "— Aucun —", "n_folder": "Dossier",
+ "n_new_folder": "Nouveau dossier", "n_folder_ph": "Nom du dossier", "n_create_move": "Créer et déplacer",
+ "n_folders_locked": "Dossiers — formule Basique", "n_filter": "Filtre",
+ "n_moved_to": "Déplacé vers « {name} »", "n_removed_from": "Retiré du dossier", "n_move_fail": "Déplacement impossible",
+ "n_folder_limit": "Limite de dossiers atteinte pour votre formule",
+ "n_fav_add": "Ajouter aux favoris", "n_fav_del": "Retirer des favoris", "n_yt": "Voir sur YouTube", "n_delete": "Supprimer",
+ "n_deleted": "Analyse supprimée", "n_delete_fail": "Suppression impossible pour le moment",
+ "n_confirm_del": "Supprimer définitivement cette analyse ?", "n_cancel": "Annuler", "n_yes_del": "Oui, supprimer",
+ "n_no_result": "Aucun résultat", "n_no_result_txt": "Aucune analyse ne correspond à ce filtre.",
+ "n_empty": "Aucune analyse pour l'instant", "n_empty_txt": "Lancez votre première analyse, elle apparaîtra ici.",
+ "n_see_all": "Voir tout", "n_first": "Analyser ma première vidéo",
+ # Essai / promo
+ "n_trial_btn": "Essayer Premium gratuitement 7 jours", "n_trial_reload": "Rechargez la page pour en profiter.",
+ "n_trial_free_only": "L'essai est réservé aux comptes gratuits.", "n_trial_used": "Vous avez déjà utilisé votre essai gratuit.",
+ "n_trial_fail": "Activation impossible pour le moment.", "n_trial_ok": "Essai Premium activé pour {days} jours.",
+ "n_promo_label": "Code promo", "n_promo_ph": "Ex. BIENVENUE20",
+ "n_promo_invalid": "Code promo invalide.", "n_promo_expired": "Ce code a expiré.", "n_promo_unavail": "Ce code n'est plus disponible.",
+ "n_promo_used": "Vous avez déjà utilisé ce code.", "n_promo_ok": "Code appliqué : −{pct} %",
+ "n_days": "jours",
+ "n_x_mock5": "Examen blanc (5 questions)", "n_x_folders3": "Dossiers pour l'historique (3)",
+ "n_x_pack": "Pack publication YouTube", "n_x_mock10": "Examen blanc complet (10 questions)",
+ "n_x_folders10": "Dossiers pour l'historique (10)", "n_x_folders_inf": "Dossiers illimités",
+ # Examen blanc
+ "n_mx_title": "Examen blanc chronométré", "n_mx_locked": "Examen blanc — disponible avec la formule Basique (5 questions) ou Premium (10 questions).",
+ "n_mx_start": "Commencer ({n} questions · {m} min)", "n_mx_prep": "Préparation de l'examen…",
+ "n_mx_fail": "Impossible de générer l'examen pour le moment.", "n_mx_submit": "Valider l'examen",
+ "n_mx_score": "Score", "n_mx_late": "Temps dépassé : l'examen a été rendu après la fin du minuteur.",
+ "n_mx_yours": "Votre réponse : {a}", "n_mx_right": "Bonne réponse : {a}.", "n_mx_again": "Recommencer",
+ "n_mx_timeup": "Temps écoulé — validez vos réponses", "n_mx_prompt": "Crée {n} questions.\nNotes :\n{notes}",
+ "n_mx_lang": "français",
+ # Pack publication
+ "n_pp_title": "Pack publication YouTube", "n_pp_locked": "Description SEO, chapitres, tags et hashtags prêts à coller — disponible avec la formule Premium.",
+ "n_pp_go": "Générer mon pack de publication", "n_pp_wait": "Rédaction du pack…", "n_pp_fail": "Génération impossible pour le moment. Réessayez dans un instant.",
+ "n_pp_t": "Titre", "n_pp_d": "Description", "n_pp_ch": "Chapitres (à coller dans la description)", "n_pp_h": "Hashtags", "n_pp_g": "Tags",
+ "n_pp_dl": "Télécharger (.txt)", "n_pp_lang": "français correct (vrais accents et apostrophes, phrases complètes)",
+},
+"en": {
+ "n_all": "All", "n_all_folders": "All folders", "n_none": "— None —", "n_folder": "Folder",
+ "n_new_folder": "New folder", "n_folder_ph": "Folder name", "n_create_move": "Create and move",
+ "n_folders_locked": "Folders — Basic plan", "n_filter": "Filter",
+ "n_moved_to": "Moved to “{name}”", "n_removed_from": "Removed from folder", "n_move_fail": "Could not move it",
+ "n_folder_limit": "Folder limit reached for your plan",
+ "n_fav_add": "Add to favorites", "n_fav_del": "Remove from favorites", "n_yt": "Watch on YouTube", "n_delete": "Delete",
+ "n_deleted": "Analysis deleted", "n_delete_fail": "Could not delete right now",
+ "n_confirm_del": "Permanently delete this analysis?", "n_cancel": "Cancel", "n_yes_del": "Yes, delete",
+ "n_no_result": "No results", "n_no_result_txt": "No analysis matches this filter.",
+ "n_empty": "No analysis yet", "n_empty_txt": "Run your first analysis and it will show up here.",
+ "n_see_all": "See all", "n_first": "Analyze my first video",
+ "n_trial_btn": "Try Premium free for 7 days", "n_trial_reload": "Reload the page to enjoy it.",
+ "n_trial_free_only": "The trial is for free accounts only.", "n_trial_used": "You have already used your free trial.",
+ "n_trial_fail": "Could not activate right now.", "n_trial_ok": "Premium trial activated for {days} days.",
+ "n_promo_label": "Promo code", "n_promo_ph": "E.g. WELCOME20",
+ "n_promo_invalid": "Invalid promo code.", "n_promo_expired": "This code has expired.", "n_promo_unavail": "This code is no longer available.",
+ "n_promo_used": "You have already used this code.", "n_promo_ok": "Code applied: −{pct}%",
+ "n_days": "days",
+ "n_x_mock5": "Mock exam (5 questions)", "n_x_folders3": "History folders (3)",
+ "n_x_pack": "YouTube publishing pack", "n_x_mock10": "Full mock exam (10 questions)",
+ "n_x_folders10": "History folders (10)", "n_x_folders_inf": "Unlimited folders",
+ "n_mx_title": "Timed mock exam", "n_mx_locked": "Mock exam — available with the Basic plan (5 questions) or Premium (10 questions).",
+ "n_mx_start": "Start ({n} questions · {m} min)", "n_mx_prep": "Preparing the exam…",
+ "n_mx_fail": "Could not generate the exam right now.", "n_mx_submit": "Submit exam",
+ "n_mx_score": "Score", "n_mx_late": "Time exceeded: the exam was submitted after the timer ended.",
+ "n_mx_yours": "Your answer: {a}", "n_mx_right": "Correct answer: {a}.", "n_mx_again": "Try again",
+ "n_mx_timeup": "Time is up — submit your answers", "n_mx_prompt": "Create {n} questions.\nNotes:\n{notes}",
+ "n_mx_lang": "English",
+ "n_pp_title": "YouTube publishing pack", "n_pp_locked": "SEO description, chapters, tags and hashtags ready to paste — available with the Premium plan.",
+ "n_pp_go": "Generate my publishing pack", "n_pp_wait": "Writing the pack…", "n_pp_fail": "Could not generate it right now. Please try again in a moment.",
+ "n_pp_t": "Title", "n_pp_d": "Description", "n_pp_ch": "Chapters (paste into the description)", "n_pp_h": "Hashtags", "n_pp_g": "Tags",
+ "n_pp_dl": "Download (.txt)", "n_pp_lang": "correct English (full sentences)",
+},
+"es": {
+ "n_all": "Todo", "n_all_folders": "Todas las carpetas", "n_none": "— Ninguna —", "n_folder": "Carpeta",
+ "n_new_folder": "Nueva carpeta", "n_folder_ph": "Nombre de la carpeta", "n_create_move": "Crear y mover",
+ "n_folders_locked": "Carpetas — plan Básico", "n_filter": "Filtro",
+ "n_moved_to": "Movido a «{name}»", "n_removed_from": "Quitado de la carpeta", "n_move_fail": "No se pudo mover",
+ "n_folder_limit": "Límite de carpetas alcanzado para tu plan",
+ "n_fav_add": "Añadir a favoritos", "n_fav_del": "Quitar de favoritos", "n_yt": "Ver en YouTube", "n_delete": "Eliminar",
+ "n_deleted": "Análisis eliminado", "n_delete_fail": "No se pudo eliminar por ahora",
+ "n_confirm_del": "¿Eliminar definitivamente este análisis?", "n_cancel": "Cancelar", "n_yes_del": "Sí, eliminar",
+ "n_no_result": "Sin resultados", "n_no_result_txt": "Ningún análisis coincide con este filtro.",
+ "n_empty": "Aún no hay análisis", "n_empty_txt": "Lanza tu primer análisis y aparecerá aquí.",
+ "n_see_all": "Ver todo", "n_first": "Analizar mi primer vídeo",
+ "n_trial_btn": "Prueba Premium gratis 7 días", "n_trial_reload": "Recarga la página para disfrutarlo.",
+ "n_trial_free_only": "La prueba es solo para cuentas gratuitas.", "n_trial_used": "Ya usaste tu prueba gratuita.",
+ "n_trial_fail": "No se pudo activar por ahora.", "n_trial_ok": "Prueba Premium activada por {days} días.",
+ "n_promo_label": "Código promocional", "n_promo_ph": "Ej. BIENVENIDO20",
+ "n_promo_invalid": "Código promocional no válido.", "n_promo_expired": "Este código ha caducado.", "n_promo_unavail": "Este código ya no está disponible.",
+ "n_promo_used": "Ya usaste este código.", "n_promo_ok": "Código aplicado: −{pct} %",
+ "n_days": "días",
+ "n_x_mock5": "Examen de práctica (5 preguntas)", "n_x_folders3": "Carpetas del historial (3)",
+ "n_x_pack": "Pack de publicación de YouTube", "n_x_mock10": "Examen de práctica completo (10 preguntas)",
+ "n_x_folders10": "Carpetas del historial (10)", "n_x_folders_inf": "Carpetas ilimitadas",
+ "n_mx_title": "Examen de práctica cronometrado", "n_mx_locked": "Examen de práctica — disponible con el plan Básico (5 preguntas) o Premium (10 preguntas).",
+ "n_mx_start": "Empezar ({n} preguntas · {m} min)", "n_mx_prep": "Preparando el examen…",
+ "n_mx_fail": "No se pudo generar el examen por ahora.", "n_mx_submit": "Entregar examen",
+ "n_mx_score": "Puntuación", "n_mx_late": "Tiempo excedido: el examen se entregó después del cronómetro.",
+ "n_mx_yours": "Tu respuesta: {a}", "n_mx_right": "Respuesta correcta: {a}.", "n_mx_again": "Reintentar",
+ "n_mx_timeup": "Tiempo agotado — entrega tus respuestas", "n_mx_prompt": "Crea {n} preguntas.\nNotas:\n{notes}",
+ "n_mx_lang": "español",
+ "n_pp_title": "Pack de publicación de YouTube", "n_pp_locked": "Descripción SEO, capítulos, etiquetas y hashtags listos para pegar — disponible con el plan Premium.",
+ "n_pp_go": "Generar mi pack de publicación", "n_pp_wait": "Redactando el pack…", "n_pp_fail": "No se pudo generar por ahora. Inténtalo de nuevo en un momento.",
+ "n_pp_t": "Título", "n_pp_d": "Descripción", "n_pp_ch": "Capítulos (pégalos en la descripción)", "n_pp_h": "Hashtags", "n_pp_g": "Etiquetas",
+ "n_pp_dl": "Descargar (.txt)", "n_pp_lang": "español correcto (frases completas)",
+},
+"de": {
+ "n_all": "Alle", "n_all_folders": "Alle Ordner", "n_none": "— Keiner —", "n_folder": "Ordner",
+ "n_new_folder": "Neuer Ordner", "n_folder_ph": "Ordnername", "n_create_move": "Erstellen und verschieben",
+ "n_folders_locked": "Ordner — Basic-Tarif", "n_filter": "Filter",
+ "n_moved_to": "Verschoben nach „{name}“", "n_removed_from": "Aus dem Ordner entfernt", "n_move_fail": "Verschieben nicht möglich",
+ "n_folder_limit": "Ordnerlimit für Ihren Tarif erreicht",
+ "n_fav_add": "Zu Favoriten hinzufügen", "n_fav_del": "Aus Favoriten entfernen", "n_yt": "Auf YouTube ansehen", "n_delete": "Löschen",
+ "n_deleted": "Analyse gelöscht", "n_delete_fail": "Löschen derzeit nicht möglich",
+ "n_confirm_del": "Diese Analyse endgültig löschen?", "n_cancel": "Abbrechen", "n_yes_del": "Ja, löschen",
+ "n_no_result": "Keine Ergebnisse", "n_no_result_txt": "Keine Analyse passt zu diesem Filter.",
+ "n_empty": "Noch keine Analyse", "n_empty_txt": "Starten Sie Ihre erste Analyse, sie erscheint hier.",
+ "n_see_all": "Alle anzeigen", "n_first": "Mein erstes Video analysieren",
+ "n_trial_btn": "Premium 7 Tage kostenlos testen", "n_trial_reload": "Laden Sie die Seite neu, um es zu nutzen.",
+ "n_trial_free_only": "Die Testphase gilt nur für kostenlose Konten.", "n_trial_used": "Sie haben Ihre kostenlose Testphase bereits genutzt.",
+ "n_trial_fail": "Aktivierung derzeit nicht möglich.", "n_trial_ok": "Premium-Test für {days} Tage aktiviert.",
+ "n_promo_label": "Promo-Code", "n_promo_ph": "z. B. WILLKOMMEN20",
+ "n_promo_invalid": "Ungültiger Promo-Code.", "n_promo_expired": "Dieser Code ist abgelaufen.", "n_promo_unavail": "Dieser Code ist nicht mehr verfügbar.",
+ "n_promo_used": "Sie haben diesen Code bereits verwendet.", "n_promo_ok": "Code angewendet: −{pct} %",
+ "n_days": "Tage",
+ "n_x_mock5": "Probeprüfung (5 Fragen)", "n_x_folders3": "Verlaufsordner (3)",
+ "n_x_pack": "YouTube-Veröffentlichungspaket", "n_x_mock10": "Vollständige Probeprüfung (10 Fragen)",
+ "n_x_folders10": "Verlaufsordner (10)", "n_x_folders_inf": "Unbegrenzte Ordner",
+ "n_mx_title": "Probeprüfung mit Zeitlimit", "n_mx_locked": "Probeprüfung — verfügbar mit dem Basic-Tarif (5 Fragen) oder Premium (10 Fragen).",
+ "n_mx_start": "Starten ({n} Fragen · {m} Min.)", "n_mx_prep": "Prüfung wird vorbereitet…",
+ "n_mx_fail": "Die Prüfung konnte nicht erstellt werden.", "n_mx_submit": "Prüfung abgeben",
+ "n_mx_score": "Punktzahl", "n_mx_late": "Zeit überschritten: Die Prüfung wurde nach Ablauf des Timers abgegeben.",
+ "n_mx_yours": "Ihre Antwort: {a}", "n_mx_right": "Richtige Antwort: {a}.", "n_mx_again": "Nochmal",
+ "n_mx_timeup": "Zeit abgelaufen — geben Sie Ihre Antworten ab", "n_mx_prompt": "Erstelle {n} Fragen.\nNotizen:\n{notes}",
+ "n_mx_lang": "Deutsch",
+ "n_pp_title": "YouTube-Veröffentlichungspaket", "n_pp_locked": "SEO-Beschreibung, Kapitel, Tags und Hashtags zum Einfügen — verfügbar mit dem Premium-Tarif.",
+ "n_pp_go": "Mein Veröffentlichungspaket erstellen", "n_pp_wait": "Paket wird geschrieben…", "n_pp_fail": "Derzeit nicht möglich. Bitte gleich erneut versuchen.",
+ "n_pp_t": "Titel", "n_pp_d": "Beschreibung", "n_pp_ch": "Kapitel (in die Beschreibung einfügen)", "n_pp_h": "Hashtags", "n_pp_g": "Tags",
+ "n_pp_dl": "Herunterladen (.txt)", "n_pp_lang": "korrektes Deutsch (vollständige Sätze)",
+},
 }
 
 
-# ═══════════════════════════════════════════════════════════════
-# DICTIONNAIRE DE TRADUCTIONS
-# ═══════════════════════════════════════════════════════════════
-
-I18N = {
-"fr": {"home":"Accueil","about":"À propos","login":"Se connecter","register":"Créer un compte","menu":"Menu","activity":"Activité","m_analyse":"Analyse","m_premium":"Premium","m_history":"Historique","m_stats":"Statistiques","m_contact":"Contact","m_notifs":"Notifications","m_admin":"Administration","m_profile":"Profil","m_settings":"Paramètres","m_logout":"Se déconnecter","guest":"Invité","theme_to_light":"Passer en mode clair","theme_to_dark":"Passer en mode sombre","hello":"Bonjour","which_video":"Quelle vidéo voulez-vous résumer aujourd'hui ?","url_ph":"https://www.youtube.com/watch?v=…","analyse_btn":"Analyser la vidéo","batch":"Analyse par lot (plusieurs URLs d'un coup)","batch_hint":"Collez plusieurs URLs, une par ligne :","batch_btn":"Lancer l'analyse du lot","chip_sum":"Résumer","chip_tr":"Traduire","chip_kw":"Mots-clés","chip_q":"Questions","chip_exp":"Exporter","res_title":"Résultats","res_struct":"Résumé structuré","res_kw":"Mots-clés principaux","res_q":"Questions à explorer","res_ask":"Interroger la vidéo","res_quiz":"Mode Quiz interactif","res_actions":"Points d'action","res_export":"Exporter les notes","tldr":"TL;DR","lang_lbl":"Langue","sections":"Sections","chunks":"Chunks","words":"Mots","time":"Temps","dl_md":"Télécharger Markdown","dl_pdf":"Télécharger PDF","dl_anki":"Export Anki (flashcards)","dl_audio":"Télécharger l'audio (MP3)","dl_presentation":"Télécharger la présentation (HTML)","gen_audio":"Générer le résumé audio","share":"Créer un lien de partage public","reanalyse":"Re-analyser (ignorer cache)","del_cache":"Supprimer le cache","close_batch":"Fermer le lot","prem_title":"Des formules qui évoluent avec vous","monthly":"Mensuel","annual":"Annuel","save_annual":"Économisez environ 17 % avec le forfait annuel.","status":"Statut actuel","per_month":"par mois","billed_annually":"par mois, facturé annuellement","free":"Gratuit","get_free":"Utiliser gratuitement","get_bas":"Obtenir le plan Basique","get_prem":"Obtenir le plan Premium","get_plus":"Obtenir le forfait Premium+","included":"Inclus :","close":"✕ Fermer","subscription":"Souscription","growth_title":"Croissance & revenus","comfort_title":"Confort / différenciation","referral_title":"Votre code de parrainage","referral_share":"Partagez","referral_each":"(votre nom + date d'inscription). Chaque filleul vous rapporte +3 jours gratuits.","popular":"POPULAIRE","plan_free":"Gratuit","plan_basic":"Basique","plan_premium":"Premium","plan_plus":"Premium+","tag_free":"À vie, sans engagement.","tag_basic":"Résumez sans compter.","tag_premium":"Révisez, recherchez, organisez.","tag_plus":"Limites élevées, accès prioritaire.","plus_free":"Tout ce qui est dans Gratuit, plus :","plus_basic":"Tout ce qui est dans Basique, plus :","plus_premium":"Tout ce qui est dans Premium, plus :","ff1":"3 analyses par jour","ff2":"Résumés DistilBART","ff3":"Traduction française","ff4":"Export Markdown","ff5":"Historique 10 analyses","fb1":"Analyses illimitées","fb2":"Export PDF","fb3":"Historique 100 analyses","fb4":"Collections / favoris","fb5":"Lien de partage public","fb6":"Support < 24 h","fp1":"Modèle BART-large (qualité)","fp2":"Historique illimité + recherche","fp3":"TL;DR & Flashcards","fp4":"Mode Quiz interactif (QCM + score)","fp5":"Export Anki (révision espacée)","fp6":"Statistiques détaillées","fx1":"Badge « Certifié »","fx2":"Analyse par lot (multi-URLs)","fx3":"Chapitres cliquables","fx4":"Résumé audio (voix off)","fx5":"Interroger la vidéo (chat IA)","fx6":"Parrainage (+ jours gratuits)","fx7":"Rapport hebdomadaire","fx8":"Présentation Premium (slides)","slide_synthesis":"Synthèse","slide_notes":"Notes structurées","slide_keywords":"Mots-clés","slide_questions":"Questions","slide_actions":"Points d'action","slide_end":"Merci !","slide_generated":"Présentation générée par VideoScribe AI","hist_title":"Historique","hist_sub":"Retrouvez toutes vos analyses","total":"Total analyses","this_week":"Cette semaine","favs":"Favoris","search_ph":"Rechercher…","only_favs":"Favoris seulement","open_analyse":"Ouvrir dans l'Analyse","add_fav":"Ajouter aux favoris","clear_hist":"Vider l'historique","stats_title":"Statistiques","stats_sub":"Votre activité en un coup d'œil","videos":"Vidéos analysées","total_time":"Temps total","avg_chunks":"Chunks moyens","words_proc":"Mots traités","fastest":"Plus rapide","slowest":"Plus lente","avg_time":"Temps moyen","tr_week":"cette semaine","tr_vs":"vs semaine précédente","tr_opt":"Optimisé","tr_stable":"Stable","wk_d":"(7 j)","dl_report":"Télécharger le rapport","set_title":"Paramètres","set_sub":"Personnalisez votre expérience","set_search":"Rechercher un réglage...","language":"Langue de l'interface","general":"Général","account":"Compte","privacy":"Confidentialité","billing":"Facturation","caps":"Capacités","appearance":"Apparence","light":"Clair","dark":"Sombre","font":"Police de discussion","motion":"Mouvement — réduire les animations","voice":"Voix","speed":"Vitesse","style":"Style","notif_pref":"Notifications","completion":"Complétions de réponse","weekly":"Rapport hebdomadaire","personalization":"🎨 Personnalisation","presets":"Préréglages de couleur","custom_color":"Couleur personnalisée","text_size":"Taille du texte (px)","line_height":"Hauteur de ligne","preview":"Aperçu","profile":"Profil","fullname":"Nom complet","callname":"Comment souhaitez-vous qu'on vous appelle ?","job":"Description de votre travail","instructions":"Instructions personnalisées","change_pwd":"Changer mon mot de passe","see_policy":"Voir la politique complète","current_plan":"Formule actuelle","manage_plan":"Gérer / mettre à niveau","model":"Modèle","turbo":"Mode turbo (beams=1)","kw_count":"Nombre de mots-clés","q_count":"Nombre de questions","chunk_size":"Taille des chunks","extract_kw":"Extraire les mots-clés","gen_q":"Générer les questions","contact_title":"Contact & Support","contact_sub":"Une question, un problème ? Nous sommes là.","channels":"Nos canaux","faq":"FAQ express","location":"Notre localisation","send_msg":"Envoyer un message au support","subject":"Sujet","your_email":"Votre email (pour la réponse)","priority":"Priorité","message":"Votre message","send":"Envoyer","notifs_title":"Notifications","notifs_sub":"Toute l'activité de votre compte en temps réel","mark_all":"Tout marquer comme lu","no_notif":"Aucune notification","login_title":"Bon retour","login_sub":"Connectez-vous pour retrouver vos résumés.","reg_title":"Créer un compte","reg_sub":"Rejoignez VideoScribe AI gratuitement.","username":"Nom d'utilisateur","password":"Mot de passe","continue":"Continuer →","back":"← Retour","verify":"Vérifier","resend":"Renvoyer","about_title":"Bâtir l'avenir du résumé IA","vision":"Notre Vision","mission":"Notre Mission","values":"Les principes qui guident nos actions","priv_title":"Politique de confidentialité","priv_sub":"Dernière mise à jour : 16 août 2026","admin_title":"Terminal Administrateur","admin_sub":"Gestion des comptes clients et supervision","tab_overview":"Vue d'ensemble","tab_clients":"Gestion des clients","tab_create":"Créer un client","tab_msgs":"Messages","accounts":"Comptes","total_analyses":"Analyses totales","cum_time":"Temps cumulé","paying":"Abonnés payants","rev_month":"Revenus/mois","analyses_by_account":"Analyses par compte","revenues":"Revenus","total_collected":"Total encaissé","last_transactions":"Dernières transactions","role":"Rôle","plan":"Plan","expires":"Expire le","certified":"Certifié","pwd_current":"Mot de passe actuel","pwd_new":"Nouveau mot de passe (6 min)","pwd_confirm":"Confirmer","pwd_update":"Mettre à jour","del_title":"Supprimer mon compte (RGPD)","del_caption":"Action irréversible.","del_check":"Je comprends que cette action est définitive.","del_btn":"Supprimer définitivement mon compte","nl_title":"Créez des résumés audio et vidéo à partir de","nl_w1":"vos documents","nl_w2":"sites Web","nl_w3":"vidéos YouTube","nl_w4":"vos notes","nl_mode_fast":"Recherche rapide","nl_mode_deep":"Recherche approfondie","nl_show":"Afficher la bannière","ft_links":"Liens rapides" ,"ff6":"3 hooks/titres par idée","ff7":"Analyse de base du contenu","fb7":"10 titres + hooks par idée","fb8":"Structure de script court","fb9":"Recyclage LinkedIn / X / Instagram","fp7":"Viral Score /100","fp8":"Analyse des points faibles","fp9":"A/B testing de titres","fp10":"Plan de 5 Shorts","fp11":"Optimisation & détection de structure","fx9":"Pack multilingue (hooks & titres)","fx10":"Calendrier de contenu","fx11":"Analyse concurrentielle","fx12":"Opportunités de tendances","fx13":"Fonctions avancées du Studio","trust_secure":"Paiement sécurisé","trust_cancel":"Annulation à tout moment","trust_fast":"Activation sous 24 h","prem_kicker":"Nouveau — Suite Viralité IA","prem_subtitle":"Hooks, titres, Viral Score, A/B testing, calendrier de contenu… tout ce qu'il faut pour transformer vos vidéos en contenus qui percent.","new_label":"Nouveau"},
-"en": {"home":"Home","about":"About","login":"Log in","register":"Create account","menu":"Menu","activity":"Activity","m_analyse":"Analysis","m_premium":"Premium","m_history":"History","m_stats":"Statistics","m_contact":"Contact","m_notifs":"Notifications","m_admin":"Admin","m_profile":"Profile","m_settings":"Settings","m_logout":"Log out","guest":"Guest","theme_to_light":"Switch to light","theme_to_dark":"Switch to dark","hello":"Hello","which_video":"Which video do you want to summarize today?","url_ph":"https://www.youtube.com/watch?v=…","analyse_btn":"Analyze video","batch":"Batch analysis (multiple URLs)","batch_hint":"Paste several URLs, one per line:","batch_btn":"Run batch analysis","chip_sum":"Summarize","chip_tr":"Translate","chip_kw":"Keywords","chip_q":"Questions","chip_exp":"Export","res_title":"Results","res_struct":"Structured summary","res_kw":"Key keywords","res_q":"Questions to explore","res_ask":"Ask the video","res_quiz":"Interactive Quiz","res_actions":"Action points","res_export":"Export notes","tldr":"TL;DR","lang_lbl":"Language","sections":"Sections","chunks":"Chunks","words":"Words","time":"Time","dl_md":"Download Markdown","dl_pdf":"Download PDF","dl_anki":"Export Anki (flashcards)","dl_audio":"Download audio (MP3)","dl_presentation":"Download presentation (HTML)","gen_audio":"Generate audio summary","share":"Create public share link","reanalyse":"Re-analyze (ignore cache)","del_cache":"Delete cache","close_batch":"Close batch","prem_title":"Plans that grow with you","monthly":"Monthly","annual":"Annual","save_annual":"Save ~17% with the annual plan.","status":"Current status","per_month":"per month","billed_annually":"per month, billed annually","free":"Free","get_free":"Use for free","get_bas":"Get Basic plan","get_prem":"Get Premium plan","get_plus":"Get Premium+ plan","included":"Included:","close":"✕ Close","subscription":"Subscription","growth_title":"Growth & revenue","comfort_title":"Comfort / differentiation","referral_title":"Your referral code","referral_share":"Share","referral_each":"(your name + signup date). Each referral gives you +3 free days.","popular":"POPULAR","plan_free":"Free","plan_basic":"Basic","plan_premium":"Premium","plan_plus":"Premium+","tag_free":"Lifetime, no commitment.","tag_basic":"Summarize without limits.","tag_premium":"Revise, search, organize.","tag_plus":"High limits, priority access.","plus_free":"Everything in Free, plus:","plus_basic":"Everything in Basic, plus:","plus_premium":"Everything in Premium, plus:","ff1":"3 analyses per day","ff2":"DistilBART summaries","ff3":"French translation","ff4":"Markdown export","ff5":"10-analysis history","fb1":"Unlimited analyses","fb2":"PDF export","fb3":"100-analysis history","fb4":"Collections / favorites","fb5":"Public share link","fb6":"Support < 24 h","fp1":"BART-large model (quality)","fp2":"Unlimited history + search","fp3":"TL;DR & Flashcards","fp4":"Interactive Quiz mode (MCQ + score)","fp5":"Anki export (spaced repetition)","fp6":"Detailed statistics","fx1":"« Certified » badge","fx2":"Batch analysis (multi-URLs)","fx3":"Clickable chapters","fx4":"Audio summary (voice-over)","fx5":"Ask the video (AI chat)","fx6":"Referrals (+ free days)","fx7":"Weekly report","fx8":"Premium Presentation (slides)","slide_synthesis":"Synthesis","slide_notes":"Structured notes","slide_keywords":"Keywords","slide_questions":"Questions","slide_actions":"Action points","slide_end":"Thank you!","slide_generated":"Presentation generated by VideoScribe AI","hist_title":"History","hist_sub":"Find all your analyses","total":"Total analyses","this_week":"This week","favs":"Favorites","search_ph":"Search…","only_favs":"Favorites only","open_analyse":"Open in Analysis","add_fav":"Add to favorites","clear_hist":"Clear history","stats_title":"Statistics","stats_sub":"Your activity at a glance","videos":"Videos analyzed","total_time":"Total time","avg_chunks":"Avg chunks","words_proc":"Words processed","fastest":"Fastest","slowest":"Slowest","avg_time":"Avg time","tr_week":"this week","tr_vs":"vs previous week","tr_opt":"Optimized","tr_stable":"Stable","wk_d":"(7 d)","dl_report":"Download report","set_title":"Settings","set_sub":"Customize your experience","set_search":"Search a setting...","language":"Interface language","general":"General","account":"Account","privacy":"Privacy","billing":"Billing","caps":"Capabilities","appearance":"Appearance","light":"Light","dark":"Dark","font":"Chat font","motion":"Motion — reduce animations","voice":"Voice","speed":"Speed","style":"Style","notif_pref":"Notifications","completion":"Response completions","weekly":"Weekly report","personalization":"🎨 Personalization","presets":"Color presets","custom_color":"Custom color","text_size":"Text size (px)","line_height":"Line height","preview":"Preview","profile":"Profile","fullname":"Full name","callname":"What should we call you?","job":"Job description","instructions":"Custom instructions","change_pwd":"Change my password","see_policy":"View full policy","current_plan":"Current plan","manage_plan":"Manage / upgrade","model":"Model","turbo":"Turbo mode (beams=1)","kw_count":"Number of keywords","q_count":"Number of questions","chunk_size":"Chunk size","extract_kw":"Extract keywords","gen_q":"Generate questions","contact_title":"Contact & Support","contact_sub":"A question, a problem? We're here.","channels":"Our channels","faq":"Quick FAQ","location":"Our location","send_msg":"Send a support message","subject":"Subject","your_email":"Your email (for reply)","priority":"Priority","message":"Your message","send":"Send","notifs_title":"Notifications","notifs_sub":"All your account activity in real time","mark_all":"Mark all as read","no_notif":"No notifications","login_title":"Welcome back","login_sub":"Log in to find your summaries.","reg_title":"Create account","reg_sub":"Join VideoScribe AI for free.","username":"Username","password":"Password","continue":"Continue →","back":"← Back","verify":"Verify","resend":"Resend","about_title":"Building the future of AI summarization","vision":"Our Vision","mission":"Our Mission","values":"The principles guiding our actions","priv_title":"Privacy policy","priv_sub":"Last updated: August 16, 2026","admin_title":"Admin Terminal","admin_sub":"Client account management & supervision","tab_overview":"Overview","tab_clients":"Client management","tab_create":"Create a client","tab_msgs":"Messages","accounts":"Accounts","total_analyses":"Total analyses","cum_time":"Cumulative time","paying":"Paying subscribers","rev_month":"Revenue/month","analyses_by_account":"Analyses by account","revenues":"Revenue","total_collected":"Total collected","last_transactions":"Latest transactions","role":"Role","plan":"Plan","expires":"Expires","certified":"Certified","pwd_current":"Current password","pwd_new":"New password (6 min)","pwd_confirm":"Confirm","pwd_update":"Update","del_title":"Delete my account (GDPR)","del_caption":"Irreversible action.","del_check":"I understand this action is permanent.","del_btn":"Permanently delete my account","nl_title":"Create audio and video summaries from","nl_w1":"your documents","nl_w2":"websites","nl_w3":"YouTube videos","nl_w4":"your notes","nl_mode_fast":"Fast Research","nl_mode_deep":"Deep Research","nl_show":"Show banner","ft_links":"Quick links" ,"ff6":"3 hooks/titles per idea","ff7":"Basic content analysis","fb7":"10 titles + hooks per idea","fb8":"Short script structure generation","fb9":"Content recycling for LinkedIn / X / Instagram","fp7":"Viral Score /100","fp8":"Weak-point content analysis","fp9":"Title A/B testing","fp10":"5-Shorts content plan","fp11":"Text optimization & structure detection","fx9":"Multilingual pack (hooks & titles)","fx10":"Content calendar","fx11":"Competitive analysis","fx12":"Trend opportunities","fx13":"Advanced Studio features","trust_secure":"Secure payment","trust_cancel":"Cancel anytime","trust_fast":"Activated within 24 h","prem_kicker":"New — AI Virality Suite","prem_subtitle":"Hooks, titles, Viral Score, A/B testing, content calendar… everything you need to turn your videos into content that breaks through.","new_label":"New"},
-"es": {"home":"Inicio","about":"Acerca de","login":"Iniciar sesión","register":"Crear cuenta","menu":"Menú","activity":"Actividad","m_analyse":"Análisis","m_premium":"Premium","m_history":"Historial","m_stats":"Estadísticas","m_contact":"Contacto","m_notifs":"Notificaciones","m_admin":"Administración","m_profile":"Perfil","m_settings":"Ajustes","m_logout":"Cerrar sesión","guest":"Invitado","theme_to_light":"Modo claro","theme_to_dark":"Modo oscuro","hello":"Hola","which_video":"¿Qué video quieres resumir hoy?","url_ph":"https://www.youtube.com/watch?v=…","analyse_btn":"Analizar video","batch":"Análisis por lotes","batch_hint":"Pega varias URLs, una por línea:","batch_btn":"Ejecutar análisis","chip_sum":"Resumir","chip_tr":"Traducir","chip_kw":"Palabras clave","chip_q":"Preguntas","chip_exp":"Exportar","res_title":"Resultados","res_struct":"Resumen estructurado","res_kw":"Palabras clave","res_q":"Preguntas a explorar","res_ask":"Preguntar al video","res_quiz":"Quiz interactivo","res_actions":"Puntos de acción","res_export":"Exportar notas","tldr":"TL;DR","lang_lbl":"Idioma","sections":"Secciones","chunks":"Chunks","words":"Palabras","time":"Tiempo","dl_md":"Descargar Markdown","dl_pdf":"Descargar PDF","dl_anki":"Exportar Anki","dl_audio":"Descargar audio","dl_presentation":"Descargar presentación (HTML)","gen_audio":"Generar audio","share":"Crear enlace público","reanalyse":"Re-analizar","del_cache":"Borrar caché","close_batch":"Cerrar","prem_title":"Planes que crecen contigo","monthly":"Mensual","annual":"Anual","save_annual":"Ahorra ~17% con el plan anual.","status":"Estado actual","per_month":"por mes","billed_annually":"por mes, facturado anualmente","free":"Gratis","get_free":"Usar gratis","get_bas":"Obtener Basic","get_prem":"Obtener Premium","get_plus":"Obtener Premium+","included":"Incluido:","close":"✕ Cerrar","subscription":"Suscripción","growth_title":"Crecimiento e ingresos","comfort_title":"Confort / diferenciación","referral_title":"Tu código de referencia","referral_share":"Comparte","referral_each":"(tu nombre + fecha). Cada referido te da +3 días gratis.","popular":"POPULAR","plan_free":"Gratis","plan_basic":"Básico","plan_premium":"Premium","plan_plus":"Premium+","tag_free":"De por vida, sin compromiso.","tag_basic":"Resume sin límites.","tag_premium":"Revisa, busca, organiza.","tag_plus":"Límites altos, acceso prioritario.","plus_free":"Todo lo de Gratis, más:","plus_basic":"Todo lo de Básico, más:","plus_premium":"Todo lo de Premium, más:","ff1":"3 análisis por día","ff2":"Resúmenes DistilBART","ff3":"Traducción al francés","ff4":"Exportación Markdown","ff5":"Historial de 10 análisis","fb1":"Análisis ilimitados","fb2":"Exportación PDF","fb3":"Historial de 100 análisis","fb4":"Colecciones / favoritos","fb5":"Enlace público","fb6":"Soporte < 24 h","fp1":"Modelo BART-large (calidad)","fp2":"Historial ilimitado + búsqueda","fp3":"TL;DR y Flashcards","fp4":"Modo Quiz interactivo (QCM + puntuación)","fp5":"Exportación Anki (repaso espaciado)","fp6":"Estadísticas detalladas","fx1":"Insignia « Certificado »","fx2":"Análisis por lotes (multi-URLs)","fx3":"Capítulos clicables","fx4":"Resumen de audio (voz en off)","fx5":"Preguntar al video (chat IA)","fx6":"Referidos (+ días gratis)","fx7":"Informe semanal","fx8":"Presentación Premium (slides)","slide_synthesis":"Síntesis","slide_notes":"Notas estructuradas","slide_keywords":"Palabras clave","slide_questions":"Preguntas","slide_actions":"Acciones","slide_end":"¡Gracias!","slide_generated":"Presentación generada por VideoScribe AI","hist_title":"Historial","hist_sub":"Encuentra tus análisis","total":"Total","this_week":"Esta semana","favs":"Favoritos","search_ph":"Buscar…","only_favs":"Solo favoritos","open_analyse":"Abrir en Análisis","add_fav":"Añadir a favoritos","clear_hist":"Vaciar historial","stats_title":"Estadísticas","stats_sub":"Tu actividad de un vistazo","videos":"Videos analizados","total_time":"Tiempo total","avg_chunks":"Chunks medios","words_proc":"Palabras","fastest":"Más rápido","slowest":"Más lento","avg_time":"Tiempo media","tr_week":"esta semana","tr_vs":"vs semana anterior","tr_opt":"Optimizado","tr_stable":"Estable","wk_d":"(7 d)","dl_report":"Descargar informe","set_title":"Ajustes","set_sub":"Personaliza","set_search":"Buscar...","language":"Idioma de la interfaz","general":"General","account":"Cuenta","privacy":"Privacidad","billing":"Facturación","caps":"Capacidades","appearance":"Apariencia","light":"Claro","dark":"Oscuro","font":"Fuente","motion":"Reducir animaciones","voice":"Voz","speed":"Velocidad","style":"Estilo","notif_pref":"Notificaciones","completion":"Completado","weekly":"Informe semanal","personalization":"🎨 Personalización","presets":"Preajustes de color","custom_color":"Color personalizado","text_size":"Tamaño del texto (px)","line_height":"Altura de línea","preview":"Vista previa","profile":"Perfil","fullname":"Nombre completo","callname":"¿Cómo te llamamos?","job":"Tu trabajo","instructions":"Instrucciones","change_pwd":"Cambiar contraseña","see_policy":"Ver política","current_plan":"Plan actual","manage_plan":"Gestionar","model":"Modelo","turbo":"Turbo","kw_count":"Nº palabras clave","q_count":"Nº preguntas","chunk_size":"Tamaño de chunks","extract_kw":"Extraer palabras","gen_q":"Generar preguntas","contact_title":"Contacto y Soporte","contact_sub":"¿Una pregunta? Estamos aquí.","channels":"Canales","faq":"FAQ rápida","location":"Ubicación","send_msg":"Enviar mensaje","subject":"Asunto","your_email":"Tu email","priority":"Prioridad","message":"Tu mensaje","send":"Enviar","notifs_title":"Notificaciones","notifs_sub":"Actividad de tu cuenta","mark_all":"Marcar todo leído","no_notif":"Sin notificaciones","login_title":"Bienvenido","login_sub":"Inicia sesión.","reg_title":"Crear cuenta","reg_sub":"Únete gratis.","username":"Usuario","password":"Contraseña","continue":"Continuar →","back":"← Atrás","verify":"Verificar","resend":"Reenviar","about_title":"El futuro del resumen IA","vision":"Visión","mission":"Misión","values":"Principios","priv_title":"Política de privacidad","priv_sub":"Actualizado: 16 ago 2026","admin_title":"Terminal de Administración","admin_sub":"Gestión de clientes","tab_overview":"Vista general","tab_clients":"Clientes","tab_create":"Crear cliente","tab_msgs":"Mensajes","accounts":"Cuentas","total_analyses":"Análisis totales","cum_time":"Tiempo acumulado","paying":"Suscriptores","rev_month":"Ingresos/mes","analyses_by_account":"Análisis por cuenta","revenues":"Ingresos","total_collected":"Total recaudado","last_transactions":"Últimas transacciones","role":"Rol","plan":"Plan","expires":"Expira","certified":"Certificado","pwd_current":"Contraseña actual","pwd_new":"Nueva contraseña","pwd_confirm":"Confirmar","pwd_update":"Actualizar","del_title":"Eliminar cuenta","del_caption":"Irreversible.","del_check":"Entiendo que es definitivo.","del_btn":"Eliminar definitivamente","nl_title":"Crea resúmenes de audio y vídeo a partir de","nl_w1":"tus documentos","nl_w2":"sitios web","nl_w3":"vídeos de YouTube","nl_w4":"tus notas","nl_mode_fast":"Búsqueda rápida","nl_mode_deep":"Búsqueda profunda","nl_show":"Mostrar banner","ft_links":"Enlaces rápidos" ,"ff6":"3 hooks/títulos por idea","ff7":"Análisis básico del contenido","fb7":"10 títulos + hooks por idea","fb8":"Generación de estructura de guion corto","fb9":"Reciclaje de contenido para LinkedIn / X / Instagram","fp7":"Viral Score /100","fp8":"Análisis de puntos débiles","fp9":"A/B testing de títulos","fp10":"Plan de 5 Shorts","fp11":"Optimización de texto y detección de estructura","fx9":"Pack multilingüe (hooks y títulos)","fx10":"Calendario de contenido","fx11":"Análisis de la competencia","fx12":"Oportunidades de tendencias","fx13":"Funciones avanzadas del Studio","trust_secure":"Pago seguro","trust_cancel":"Cancela cuando quieras","trust_fast":"Activación en 24 h","prem_kicker":"Nuevo — Suite de Viralidad IA","prem_subtitle":"Hooks, títulos, Viral Score, A/B testing, calendario de contenido… todo lo necesario para convertir tus vídeos en contenido viral.","new_label":"Nuevo"},
-"de": {"home":"Start","about":"Über uns","login":"Anmelden","register":"Konto erstellen","menu":"Menü","activity":"Aktivität","m_analyse":"Analyse","m_premium":"Premium","m_history":"Verlauf","m_stats":"Statistiken","m_contact":"Kontakt","m_notifs":"Benachrichtigungen","m_admin":"Verwaltung","m_profile":"Profil","m_settings":"Einstellungen","m_logout":"Abmelden","guest":"Gast","theme_to_light":"Hell","theme_to_dark":"Dunkel","hello":"Hallo","which_video":"Welches Video zusammenfassen?","url_ph":"https://www.youtube.com/watch?v=…","analyse_btn":"Video analysieren","batch":"Stapelanalyse","batch_hint":"Mehrere URLs, eine pro Zeile:","batch_btn":"Stapel ausführen","chip_sum":"Zusammenfassen","chip_tr":"Übersetzen","chip_kw":"Stichwörter","chip_q":"Fragen","chip_exp":"Export","res_title":"Ergebnisse","res_struct":"Strukturierte Zusammenfassung","res_kw":"Stichwörter","res_q":"Fragen","res_ask":"Video fragen","res_quiz":"Quiz","res_actions":"Aktionspunkte","res_export":"Notizen exportieren","tldr":"TL;DR","lang_lbl":"Sprache","sections":"Abschnitte","chunks":"Chunks","words":"Wörter","time":"Zeit","dl_md":"Markdown","dl_pdf":"PDF","dl_anki":"Anki","dl_audio":"Audio (MP3)","dl_presentation":"Präsentation herunterladen (HTML)","gen_audio":"Audio erzeugen","share":"Öffentlichen Link","reanalyse":"Neu analysieren","del_cache":"Cache löschen","close_batch":"Schließen","prem_title":"Pläne, die mitwachsen","monthly":"Monatlich","annual":"Jährlich","save_annual":"Spare ~17% jährlich.","status":"Status","per_month":"pro Monat","billed_annually":"pro Monat, jährlich abgerechnet","free":"Gratis","get_free":"Gratis nutzen","get_bas":"Basic holen","get_prem":"Premium holen","get_plus":"Premium+ holen","included":"Enthalten:","close":"✕ Schließen","subscription":"Abo","growth_title":"Wachstum & Umsatz","comfort_title":"Komfort","referral_title":"Dein Empfehlungscode","referral_share":"Teile","referral_each":"(Name + Datum). +3 Gratis-Tage pro Empfehlung.","popular":"BELIEBT","plan_free":"Gratis","plan_basic":"Basic","plan_premium":"Premium","plan_plus":"Premium+","tag_free":"Lebenslang, ohne Verpflichtung.","tag_basic":"Ohne Limits zusammenfassen.","tag_premium":"Wiederholen, suchen, organisieren.","tag_plus":"Hohe Limits, priorisierter Zugang.","plus_free":"Alles in Gratis, plus:","plus_basic":"Alles in Basic, plus:","plus_premium":"Alles in Premium, plus:","ff1":"3 Analysen pro Tag","ff2":"DistilBART-Zusammenfassungen","ff3":"Französische Übersetzung","ff4":"Markdown-Export","ff5":"Verlauf von 10 Analysen","fb1":"Unbegrenzte Analysen","fb2":"PDF-Export","fb3":"Verlauf von 100 Analysen","fb4":"Sammlungen / Favoriten","fb5":"Öffentlicher Link","fb6":"Support < 24 h","fp1":"BART-large-Modell (Qualität)","fp2":"Unbegrenzter Verlauf + Suche","fp3":"TL;DR & Flashcards","fp4":"Interaktiver Quizmodus (MCQ + Score)","fp5":"Anki-Export (verteilte Wiederholung)","fp6":"Detaillierte Statistiken","fx1":"« Zertifiziert »-Abzeichen","fx2":"Stapelanalyse (Multi-URLs)","fx3":"Klickbare Kapitel","fx4":"Audio-Zusammenfassung (Voice-over)","fx5":"Video fragen (KI-Chat)","fx6":"Empfehlungen (+ Gratis-Tage)","fx7":"Wochenbericht","fx8":"Premium-Präsentation (Slides)","slide_synthesis":"Synthese","slide_notes":"Strukturierte Notizen","slide_keywords":"Stichwörter","slide_questions":"Fragen","slide_actions":"Aktionspunkte","slide_end":"Danke!","slide_generated":"Präsentation erstellt von VideoScribe AI","hist_title":"Verlauf","hist_sub":"Alle Analysen","total":"Gesamt","this_week":"Diese Woche","favs":"Favoriten","search_ph":"Suchen…","only_favs":"Nur Favoriten","open_analyse":"Öffnen","add_fav":"Zu Favoriten","clear_hist":"Leeren","stats_title":"Statistiken","stats_sub":"Deine Aktivität","videos":"Videos","total_time":"Gesamtzeit","avg_chunks":"Ø Chunks","words_proc":"Wörter","fastest":"Schnellste","slowest":"Langsamste","avg_time":"Ø Zeit","tr_week":"diese Woche","tr_vs":"ggü. Vorwoche","tr_opt":"Optimiert","tr_stable":"Stabil","wk_d":"(7 T)","dl_report":"Bericht laden","set_title":"Einstellungen","set_sub":"Anpassen","set_search":"Suchen...","language":"Oberflächensprache","general":"Allgemein","account":"Konto","privacy":"Datenschutz","billing":"Abrechnung","caps":"Funktionen","appearance":"Darstellung","light":"Hell","dark":"Dunkel","font":"Schrift","motion":"Animationen reduzieren","voice":"Stimme","speed":"Tempo","style":"Stil","notif_pref":"Benachrichtigungen","completion":"Vervollständigung","weekly":"Wochenbericht","personalization":"🎨 Personalisierung","presets":"Farb-Voreinstellungen","custom_color":"Eigene Farbe","text_size":"Textgröße (px)","line_height":"Zeilenhöhe","preview":"Vorschau","profile":"Profil","fullname":"Vollständiger Name","callname":"Wie nennen wir dich?","job":"Beruf","instructions":"Anweisungen","change_pwd":"Passwort ändern","see_policy":"Richtlinie ansehen","current_plan":"Aktueller Plan","manage_plan":"Verwalten","model":"Modell","turbo":"Turbo","kw_count":"Anzahl Stichwörter","q_count":"Anzahl Fragen","chunk_size":"Chunk-Größe","extract_kw":"Stichwörter extrahieren","gen_q":"Fragen generieren","contact_title":"Kontakt & Support","contact_sub":"Fragen? Wir sind da.","channels":"Kanäle","faq":"Schnell-FAQ","location":"Standort","send_msg":"Nachricht senden","subject":"Betreff","your_email":"Deine E-Mail","priority":"Priorität","message":"Deine Nachricht","send":"Senden","notifs_title":"Benachrichtigungen","notifs_sub":"Kontoaktivität","mark_all":"Alle gelesen","no_notif":"Keine","login_title":"Willkommen zurück","login_sub":"Melde dich an.","reg_title":"Konto erstellen","reg_sub":"Kostenlos starten.","username":"Benutzername","password":"Passwort","continue":"Weiter →","back":"← Zurück","verify":"Verifizieren","resend":"Erneut","about_title":"Die Zukunft der KI-Zusammenfassung","vision":"Vision","mission":"Mission","values":"Prinzipien","priv_title":"Datenschutzerklärung","priv_sub":"Update: 16. Aug 2026","admin_title":"Admin-Terminal","admin_sub":"Kundenverwaltung","tab_overview":"Übersicht","tab_clients":"Kunden","tab_create":"Kunde erstellen","tab_msgs":"Nachrichten","accounts":"Konten","total_analyses":"Gesamtanalysen","cum_time":"Kumulierte Zeit","paying":"Abonnenten","rev_month":"Umsatz/Monat","analyses_by_account":"Analysen pro Konto","revenues":"Umsatz","total_collected":"Gesamt","last_transactions":"Letzte Transaktionen","role":"Rolle","plan":"Plan","expires":"Läuft ab","certified":"Zertifiziert","pwd_current":"Aktuelles Passwort","pwd_new":"Neues Passwort","pwd_confirm":"Bestätigen","pwd_update":"Aktualisieren","del_title":"Konto löschen","del_caption":"Unumkehrbar.","del_check":"Ich verstehe.","del_btn":"Endgültig löschen","nl_title":"Erstelle Audio- und Video-Zusammenfassungen aus","nl_w1":"deinen Dokumenten","nl_w2":"Websites","nl_w3":"YouTube-Videos","nl_w4":"deinen Notizen","nl_mode_fast":"Schnelle Suche","nl_mode_deep":"Tiefe Suche","nl_show":"Banner zeigen","ft_links":"Schnelllinks" ,"ff6":"3 Hooks/Titel pro Idee","ff7":"Basisanalyse des Inhalts","fb7":"10 Titel + Hooks pro Idee","fb8":"Erstellung einer Kurzskript-Struktur","fb9":"Content-Recycling für LinkedIn / X / Instagram","fp7":"Viral Score /100","fp8":"Analyse der Schwachstellen","fp9":"A/B-Testing von Titeln","fp10":"Plan für 5 Shorts","fp11":"Textoptimierung & Strukturerkennung","fx9":"Mehrsprachiges Paket (Hooks & Titel)","fx10":"Content-Kalender","fx11":"Wettbewerbsanalyse","fx12":"Trend-Chancen","fx13":"Erweiterte Studio-Funktionen","trust_secure":"Sichere Zahlung","trust_cancel":"Jederzeit kündbar","trust_fast":"Aktivierung innerhalb von 24 Std.","prem_kicker":"Neu — KI-Viralitäts-Suite","prem_subtitle":"Hooks, Titel, Viral Score, A/B-Testing, Content-Kalender… alles, was du brauchst, um aus deinen Videos durchschlagende Inhalte zu machen.","new_label":"Neu"},
-}
-
-
-# ═══════════════════════════════════════════════════════════════
-# FONCTION DE TRADUCTION
-# ═══════════════════════════════════════════════════════════════
-
-def T(k):
-    """
-    Traduit une clé selon la langue active.
-
-    Priorité de résolution :
-    1. La langue active (st.session_state.cfg_lang)
-    2. L'anglais (fallback)
-    3. Le français (fallback)
-    4. La clé elle-même (dernier recours)
-
-    Args:
-        k: Clé de traduction (ex: "home", "login")
-
-    Returns:
-        La traduction dans la langue active, ou la clé si introuvable.
-    """
+def TN(key: str, **kw) -> str:
+    """Traduction d'une clé « n_* » dans la langue active, avec variables {x}. Repli : EN, FR, I18N, la clé."""
     lang = st.session_state.get("cfg_lang", "fr")
-    return (
-        I18N.get(lang, {}).get(k)
-        or I18N["en"].get(k)
-        or I18N["fr"].get(k)
-        or k
-    )
-    
-# ═══ Clés Studio (st_*) — à coller juste après le dictionnaire I18N ═══
-I18N['fr'].update({
-    'st_kicker': 'VideoScribe Studio',
-    'st_h1a': 'Analysez vos vidéos.',
-    'st_h1b': 'Obtenez un',
-    'st_h1g': 'résumé exploitable',
-    'st_sub': "Collez un lien YouTube, lancez l'analyse, puis transformez la vidéo en notes, mots-clés, quiz, flashcards, exports, présentation et réponses IA.",
-    'st_q_sum': 'Résumé rapide',
-    'st_q_kw': 'Mots-clés',
-    'st_q_quiz': 'Quiz',
-    'st_q_exp': 'Exports',
-    'st_q_slides': 'Slides',
-    'st_q_chat': 'Chat vidéo',
-    'st_s1_t': 'Collez le lien',
-    'st_s1_d': 'Une URL YouTube suffit',
-    'st_s2_t': "Lancez l'analyse",
-    'st_s2_d': "Transcription et résumé par l'IA",
-    'st_s3_t': 'Exploitez',
-    'st_s3_d': 'Notes, quiz, exports, chat',
-    'st_link_lbl': 'Lien de la vidéo',
-    'st_link_hint': 'youtube.com, youtu.be ou Shorts',
-    'st_source': 'YouTube',
-    'st_source_toast': 'Source YouTube sélectionnée',
-    'st_mode_locked': 'Mode qualité réservé aux Premium.',
-    'st_foot_hint': "Vos analyses sont enregistrées dans l'historique pour les retrouver à tout moment.",
-})
-I18N['en'].update({
-    'st_kicker': 'VideoScribe Studio',
-    'st_h1a': 'Analyze your videos.',
-    'st_h1b': 'Get an',
-    'st_h1g': 'actionable summary',
-    'st_sub': 'Paste a YouTube link, run the analysis, then turn the video into notes, keywords, quizzes, flashcards, exports, a presentation and AI answers.',
-    'st_q_sum': 'Quick summary',
-    'st_q_kw': 'Keywords',
-    'st_q_quiz': 'Quiz',
-    'st_q_exp': 'Exports',
-    'st_q_slides': 'Slides',
-    'st_q_chat': 'Video chat',
-    'st_s1_t': 'Paste the link',
-    'st_s1_d': 'One YouTube URL is enough',
-    'st_s2_t': 'Run the analysis',
-    'st_s2_d': 'AI transcript and summary',
-    'st_s3_t': 'Put it to work',
-    'st_s3_d': 'Notes, quiz, exports, chat',
-    'st_link_lbl': 'Video link',
-    'st_link_hint': 'youtube.com, youtu.be or Shorts',
-    'st_source': 'YouTube',
-    'st_source_toast': 'YouTube source selected',
-    'st_mode_locked': 'Quality mode is reserved for Premium users.',
-    'st_foot_hint': 'Your analyses are saved to your history so you can find them anytime.',
-})
-I18N['es'].update({
-    'st_kicker': 'VideoScribe Studio',
-    'st_h1a': 'Analiza tus vídeos.',
-    'st_h1b': 'Obtén un',
-    'st_h1g': 'resumen aprovechable',
-    'st_sub': 'Pega un enlace de YouTube, inicia el análisis y convierte el vídeo en notas, palabras clave, cuestionarios, flashcards, exportaciones, presentación y respuestas de IA.',
-    'st_q_sum': 'Resumen rápido',
-    'st_q_kw': 'Palabras clave',
-    'st_q_quiz': 'Quiz',
-    'st_q_exp': 'Exportaciones',
-    'st_q_slides': 'Diapositivas',
-    'st_q_chat': 'Chat del vídeo',
-    'st_s1_t': 'Pega el enlace',
-    'st_s1_d': 'Basta con una URL de YouTube',
-    'st_s2_t': 'Inicia el análisis',
-    'st_s2_d': 'Transcripción y resumen con IA',
-    'st_s3_t': 'Aprovéchalo',
-    'st_s3_d': 'Notas, quiz, exportaciones, chat',
-    'st_link_lbl': 'Enlace del vídeo',
-    'st_link_hint': 'youtube.com, youtu.be o Shorts',
-    'st_source': 'YouTube',
-    'st_source_toast': 'Fuente YouTube seleccionada',
-    'st_mode_locked': 'El modo calidad es exclusivo de Premium.',
-    'st_foot_hint': 'Tus análisis se guardan en el historial para recuperarlos cuando quieras.',
-})
-I18N['de'].update({
-    'st_kicker': 'VideoScribe Studio',
-    'st_h1a': 'Analysieren Sie Ihre Videos.',
-    'st_h1b': 'Erhalten Sie eine',
-    'st_h1g': 'nutzbare Zusammenfassung',
-    'st_sub': 'Fügen Sie einen YouTube-Link ein, starten Sie die Analyse und machen Sie aus dem Video Notizen, Stichwörter, Quiz, Karteikarten, Exporte, eine Präsentation und KI-Antworten.',
-    'st_q_sum': 'Schnelle Zusammenfassung',
-    'st_q_kw': 'Stichwörter',
-    'st_q_quiz': 'Quiz',
-    'st_q_exp': 'Exporte',
-    'st_q_slides': 'Folien',
-    'st_q_chat': 'Video-Chat',
-    'st_s1_t': 'Link einfügen',
-    'st_s1_d': 'Eine YouTube-URL genügt',
-    'st_s2_t': 'Analyse starten',
-    'st_s2_d': 'KI-Transkript und Zusammenfassung',
-    'st_s3_t': 'Nutzen',
-    'st_s3_d': 'Notizen, Quiz, Exporte, Chat',
-    'st_link_lbl': 'Video-Link',
-    'st_link_hint': 'youtube.com, youtu.be oder Shorts',
-    'st_source': 'YouTube',
-    'st_source_toast': 'YouTube-Quelle ausgewählt',
-    'st_mode_locked': 'Der Qualitätsmodus ist Premium vorbehalten.',
-    'st_foot_hint': 'Ihre Analysen werden im Verlauf gespeichert, damit Sie sie jederzeit wiederfinden.',
-})    
+    txt = NEW.get(lang, {}).get(key) or NEW["fr"].get(key)
+    if txt is None:
+        try:
+            from src.ui.i18n import T  # type: ignore[import-not-found]
+            return T(key)
+        except Exception:
+            return key
+    try:
+        return txt.format(**kw) if kw else txt
+    except (KeyError, IndexError):
+        return txt
