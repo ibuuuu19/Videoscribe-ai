@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 import streamlit as st
 
 from src.ui.i18n import T
+from src.ui.i18n_new import TN  # type: ignore[import-not-found]
 from src.ui.layout import render_footer
 from src.ui.mobile import theme_tokens
 from src.ui.widget_fix import apply_widget_fix  # type: ignore[import-not-found]
@@ -173,7 +174,9 @@ def _delete_one(user: str, h: dict) -> bool:
 
 
 _FOLDER_LIMIT = {0: 0, 1: 3, 2: 10}  # Gratuit / Basique / Premium ; Premium+ (3) = illimité
-_NONE = "— Aucun —"
+
+def _none() -> str:
+    return TN("n_none")
 
 
 def _folder_limit(tier: int):
@@ -195,12 +198,12 @@ def _move(user: str, h: dict, folder: str) -> None:
         _fast.clear()
     except Exception:
         pass
-    st.toast(("Déplacé vers « %s »" % folder) if (ok and folder) else ("Retiré du dossier" if ok else "Déplacement impossible"))
+    st.toast(TN("n_moved_to", name=folder) if (ok and folder) else (TN("n_removed_from") if ok else TN("n_move_fail")))
 
 
 def _on_pick(user: str, h: dict, key: str) -> None:
-    v = st.session_state.get(key, _NONE)
-    if v and v != _NONE:
+    v = st.session_state.get(key, _none())
+    if v and v != _none():
         _move(user, h, v)
     else:
         _move(user, h, "")
@@ -212,7 +215,7 @@ def _on_new(user: str, h: dict, key: str, folders: list, tier: int) -> None:
         return
     lim = _folder_limit(tier)
     if name not in folders and lim is not None and len(folders) >= lim:
-        st.toast("Limite de dossiers atteinte pour votre formule")
+        st.toast(TN("n_folder_limit"))
         return
     st.session_state[key] = ""
     _move(user, h, name)
@@ -237,9 +240,9 @@ def _confirm_delete(user: str, h: dict) -> None:
                 toggle_fav(user, vid)
         except Exception:
             pass
-        st.toast("Analyse supprimée")
+        st.toast(TN("n_deleted"))
     else:
-        st.toast("Suppression impossible pour le moment")
+        st.toast(TN("n_delete_fail"))
 
 
 def render_historique(user: str, tier: int) -> None:
@@ -276,9 +279,9 @@ def render_historique(user: str, tier: int) -> None:
     </div></div>''')
 
     # ── Filtres ──
-    opt_all, opt_fav, opt_week = "Tout", T("favs"), T("this_week")
+    opt_all, opt_fav, opt_week = TN("n_all"), T("favs"), T("this_week")
     with _keyed("vh_pills"):
-        flt = st.radio("Filtre", [opt_all, opt_fav, opt_week], horizontal=True,
+        flt = st.radio(TN("n_filter"), [opt_all, opt_fav, opt_week], horizontal=True,
                        label_visibility="collapsed", key="hist_filter")
 
     q = ""
@@ -292,8 +295,9 @@ def render_historique(user: str, tier: int) -> None:
     folders = sorted({h.get("folder") for h in hist if h.get("folder")})
     sel_folder = ""
     if tier >= 1 and folders:
-        pick = st.selectbox("Dossier", ["Tous les dossiers"] + folders, key="hist_folder_filter", label_visibility="collapsed")
-        sel_folder = "" if pick == "Tous les dossiers" else pick
+        _all_f = TN("n_all_folders")
+        pick = st.selectbox(TN("n_folder"), [_all_f] + folders, key="hist_folder_filter", label_visibility="collapsed")
+        sel_folder = "" if pick == _all_f else pick
 
     shown = []
     for h in hist:
@@ -306,16 +310,16 @@ def render_historique(user: str, tier: int) -> None:
     # ── État vide ──
     if not shown:
         if hist:
-            title, text = "Aucun résultat", "Aucune analyse ne correspond à ce filtre."
+            title, text = TN("n_no_result"), TN("n_no_result_txt")
         else:
-            title, text = "Aucune analyse pour l'instant", "Lancez votre première analyse, elle apparaîtra ici."
+            title, text = TN("n_empty"), TN("n_empty_txt")
         _md(f'<div class="vh-w"><div class="vh-empty"><div class="ic">{_EMPTY_ICON}</div><h3>{title}</h3><p>{text}</p></div></div>')
         with _keyed("vh_empty_cta"):
             if hist:
-                st.button("Voir tout", key="hist_empty_cta", type="primary", use_container_width=True,
+                st.button(TN("n_see_all"), key="hist_empty_cta", type="primary", use_container_width=True,
                           on_click=lambda: st.session_state.update(hist_filter=opt_all))
             else:
-                st.button("Analyser ma première vidéo", key="hist_empty_cta", type="primary", use_container_width=True,
+                st.button(TN("n_first"), key="hist_empty_cta", type="primary", use_container_width=True,
                           on_click=_open, args=(None,))
         render_footer(compact=True)
         return
@@ -341,31 +345,31 @@ def render_historique(user: str, tier: int) -> None:
                 st.button(T("open_analyse"), key=f"open_{vid}_{h.get('date','')}_{i}", use_container_width=True, on_click=_open, args=(h,))
             with b2:
                 with st.popover("⋮", use_container_width=True, key=f"hmenu_{i}") if _supports_key() else st.popover("⋮", use_container_width=True):
-                    st.button(("☆  Retirer des favoris" if is_fav else "⭐  Ajouter aux favoris"), key=f"hfav_{i}", use_container_width=True,
+                    st.button((("☆  " + TN("n_fav_del")) if is_fav else ("⭐  " + TN("n_fav_add"))), key=f"hfav_{i}", use_container_width=True,
                               on_click=toggle_fav, args=(user, vid))
                     if tier >= 1:
-                        cur_f = h.get("folder") or _NONE
-                        opts = [_NONE] + folders
+                        cur_f = h.get("folder") or _none()
+                        opts = [_none()] + folders
                         kf = f"hfold_{i}"
-                        st.selectbox("📁 Dossier", opts, index=opts.index(cur_f) if cur_f in opts else 0, key=kf,
+                        st.selectbox("📁 " + TN("n_folder"), opts, index=opts.index(cur_f) if cur_f in opts else 0, key=kf,
                                      on_change=_on_pick, args=(user, h, kf))
                         kn = f"hnew_{i}"
-                        st.text_input("Nouveau dossier", key=kn, placeholder="Nom du dossier", max_chars=30)
-                        st.button("＋ Créer et déplacer", key=f"hmk_{i}", use_container_width=True,
+                        st.text_input(TN("n_new_folder"), key=kn, placeholder=TN("n_folder_ph"), max_chars=30)
+                        st.button("＋ " + TN("n_create_move"), key=f"hmk_{i}", use_container_width=True,
                                   on_click=_on_new, args=(user, h, kn, folders, tier))
                     else:
-                        st.caption("🔒 Dossiers — formule Basique")
+                        st.caption("🔒 " + TN("n_folders_locked"))
                     if vid:
-                        st.link_button("▶  Voir sur YouTube", f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
-                    st.button("🗑  Supprimer", key=f"hdel_{i}", use_container_width=True, on_click=_ask_delete, args=(key_id,))
+                        st.link_button("▶  " + TN("n_yt"), f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
+                    st.button("🗑  " + TN("n_delete"), key=f"hdel_{i}", use_container_width=True, on_click=_ask_delete, args=(key_id,))
         if st.session_state.get("hist_del_ask") == key_id:
-            _md('<div class="vh-w"><div class="vh-ask">Supprimer définitivement cette analyse ?</div></div>')
+            _md(f'<div class="vh-w"><div class="vh-ask">{_html.escape(TN("n_confirm_del"))}</div></div>')
             with _keyed(f"hq_{i}"):
                 q1, q2 = st.columns(2)
                 with q1:
-                    st.button("Annuler", key=f"hno_{i}", use_container_width=True, on_click=_cancel_delete)
+                    st.button(TN("n_cancel"), key=f"hno_{i}", use_container_width=True, on_click=_cancel_delete)
                 with q2:
-                    st.button("Oui, supprimer", key=f"hyes_{i}", use_container_width=True, type="primary", on_click=_confirm_delete, args=(user, h))
+                    st.button(TN("n_yes_del"), key=f"hyes_{i}", use_container_width=True, type="primary", on_click=_confirm_delete, args=(user, h))
 
     st.markdown("---")
     st.button(T("clear_hist"), use_container_width=True, key="hist_clear", on_click=clear_history, args=(user,))

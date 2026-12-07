@@ -18,6 +18,7 @@ from src.ui.storage import get_referral_code
 from src.payment import create_payment, check_payment
 from src.revenue_manager import record_revenue
 from src.notification_manager import notify
+from src.ui.i18n_new import TN  # type: ignore[import-not-found]
 from src.growth import trial_used, start_trial, check_promo, apply_discount, consume_promo
 
 
@@ -449,11 +450,11 @@ def render_premium():
         if cur == "free" and not _prem_is_guest and not trial_used(_prem_user):
             _tc1, _tc2, _tc3 = st.columns([2, 2, 2])
             with _tc2:
-                if st.button("🎁  Essayer Premium gratuitement 7 jours", key="pm_trial", use_container_width=True, type="primary"):
+                if st.button("🎁  " + TN("n_trial_btn"), key="pm_trial", use_container_width=True, type="primary"):
                     _ok, _msg = start_trial(_prem_user, cur)
                     if _ok:
                         notify(_prem_user, "card", _msg)
-                        st.balloons(); st.success(_msg + " Rechargez la page pour en profiter.")
+                        st.balloons(); st.success(_msg + " " + TN("n_trial_reload"))
                     else:
                         st.warning(_msg)
         t1, t2, t3 = st.columns([2,2,2])
@@ -487,7 +488,7 @@ def render_premium():
             _list_price = price
             _promo_pct = 0
             if not _prem_is_guest:
-                _code = st.text_input("Code promo", key="promo_code", placeholder="Ex. BIENVENUE20", max_chars=30).strip()
+                _code = st.text_input(TN("n_promo_label"), key="promo_code", placeholder=TN("n_promo_ph"), max_chars=30).strip()
                 if _code:
                     _pok, _promo_pct, _pmsg = check_promo(_code, _prem_user)
                     (st.success if _pok else st.error)(_pmsg)
@@ -499,7 +500,7 @@ def render_premium():
             st.markdown(f"""
 <div class="pay-panel">
 <div class="pay-title">{ic("card",20)} {T("subscription")} — {info['name']}</div>
-<div class="pay-price">${price:g} <span>/ {days} jours{f" · −{_promo_pct} %" if _promo_pct else ""}</span></div>
+<div class="pay-price">${price:g} <span>/ {days} {TN("n_days")}{f" · −{_promo_pct} %" if _promo_pct else ""}</span></div>
 </div>""", unsafe_allow_html=True)
             
             if _prem_is_guest:
@@ -529,7 +530,7 @@ def render_premium():
                             st.session_state.pending_plan_key = key
                             st.session_state.pending_plan_days = days
                             st.session_state.pending_price = price
-                            st.session_state.pending_promo = _code if _promo_pct else None  #type: ignore
+                            st.session_state.pending_promo = _code if _promo_pct else None # type: ignore
                             st.session_state.pay_url = result["checkout_url"]
                             
                             st.markdown(f'<meta http-equiv="refresh" content="0; url={result["checkout_url"]}">', unsafe_allow_html=True)
@@ -608,13 +609,12 @@ Activation sous 24h ({days} jours).
     # ═══════════════════════════════════════════════════════════════
     _fr = st.session_state.get("cfg_lang", "fr") == "fr"
     _N = {
-        "basique": [("Examen blanc (5 questions)", "Mock exam (5 questions)"), ("Dossiers pour l'historique (3)", "History folders (3)")],
-        "premium": [("Pack publication YouTube", "YouTube publishing pack"), ("Examen blanc complet (10 questions)", "Full mock exam (10 questions)"),
-                    ("Dossiers pour l'historique (10)", "History folders (10)")],
-        "premium_plus": [("Dossiers illimités", "Unlimited folders")],
+        "basique": ["n_x_mock5", "n_x_folders3"],
+        "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10"],
+        "premium_plus": ["n_x_folders_inf"],
     }
     def _nf(key):
-        return [a if _fr else b for a, b in _N.get(key, [])]
+        return [TN(k) for k in _N.get(key, [])]
     plans_ui = [
     {"key":"free","icon":"spark","name":T("plan_free"),"tag":T("tag_free"),"monthly":0,"annual":0,"cta":T("get_free"),"hl":False,"plus":None,
      "accent":_A,"accent2":_A2,

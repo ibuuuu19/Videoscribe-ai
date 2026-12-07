@@ -12,6 +12,16 @@ import threading
 from datetime import datetime, date
 from pathlib import Path
 
+
+def _tn(key: str, default: str, **kw) -> str:
+    """Message traduit (src.ui.i18n_new) ; texte français par défaut si le module est indisponible (tests, scripts)."""
+    try:
+        from src.ui.i18n_new import TN  # type: ignore[import-not-found]
+        out = TN(key, **kw)
+        return default.format(**kw) if out == key else out
+    except Exception:
+        return default.format(**kw) if kw else default
+
 _LOCK = threading.Lock()
 _FILE = Path("data") / "growth.json"
 _SCHEMA_OK = False
@@ -72,11 +82,11 @@ def trial_used(user: str) -> bool:
 def start_trial(user: str, current_plan: str = "free", days: int = 7):
     """Active Premium pour `days` jours, une seule fois par compte. Renvoie (ok, message)."""
     if current_plan != "free":
-        return False, "L'essai est réservé aux comptes gratuits."
+        return False, _tn("n_trial_free_only", "L'essai est réservé aux comptes gratuits.")
     from src.user_manager import set_plan  # type: ignore[import-not-found]
     with _LOCK:
         if trial_used(user):
-            return False, "Vous avez déjà utilisé votre essai gratuit."
+            return False, _tn("n_trial_used", "Vous avez déjà utilisé votre essai gratuit.")
         # on marque d'abord (évite le double clic), puis on active
         if _use_db():
             from src.core.db import db_cursor  # type: ignore[import-not-found]
@@ -87,8 +97,8 @@ def start_trial(user: str, current_plan: str = "free", days: int = 7):
         try:
             set_plan(user, "premium", days)
         except Exception:
-            return False, "Activation impossible pour le moment."
-    return True, f"Essai Premium activé pour {days} jours."
+            return False, _tn("n_trial_fail", "Activation impossible pour le moment.")
+    return True, _tn("n_trial_ok", "Essai Premium activé pour {days} jours.", days=days)
 
 
 # ═══ Codes promo ═══
@@ -123,14 +133,14 @@ def check_promo(code: str, user: str = ""):
     """Renvoie (ok, pourcentage, message). Ne consomme rien."""
     p = _get_promo(code)
     if not p:
-        return False, 0, "Code promo invalide."
+        return False, 0, _tn("n_promo_invalid", "Code promo invalide.")
     if p["expires"] and date.fromisoformat(p["expires"]) < date.today():
-        return False, 0, "Ce code a expiré."
+        return False, 0, _tn("n_promo_expired", "Ce code a expiré.")
     if p["max_uses"] and p["uses"] >= p["max_uses"]:
-        return False, 0, "Ce code n'est plus disponible."
+        return False, 0, _tn("n_promo_unavail", "Ce code n'est plus disponible.")
     if user and _already_used(p["code"], user):
-        return False, 0, "Vous avez déjà utilisé ce code."
-    return True, p["percent"], f"Code appliqué : −{p['percent']} %"
+        return False, 0, _tn("n_promo_used", "Vous avez déjà utilisé ce code.")
+    return True, p["percent"], _tn("n_promo_ok", "Code appliqué : −{pct} %", pct=p["percent"])
 
 
 def apply_discount(price: float, percent: int) -> float:
