@@ -92,6 +92,12 @@ def render_mock_exam(result: dict, tier: int, user: str = "", header: bool = Tru
                     best[k] = max(best.get(k, 0), good)
                 except Exception:
                     pass
+                try:
+                    from src.study_log import log_study  # type: ignore[import-not-found]
+                    if user:
+                        log_study(user, "exam", str(result.get("video_id", "")), good, len(ex["qs"]))
+                except Exception:
+                    pass
                 st.rerun()
         return
     total = len(ex["qs"])
