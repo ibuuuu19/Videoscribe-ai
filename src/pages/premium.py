@@ -609,7 +609,7 @@ Activation sous 24h ({days} jours).
     # ═══════════════════════════════════════════════════════════════
     _fr = st.session_state.get("cfg_lang", "fr") == "fr"
     _N = {
-        "basique": ["n_x_mock5", "n_x_folders3"],
+        "basique": ["n_x_mock5", "n_x_folders3", "n_x_dash"],
         "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10"],
         "premium_plus": ["n_x_folders_inf"],
     }

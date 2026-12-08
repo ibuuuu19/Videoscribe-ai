@@ -39,6 +39,7 @@ from src.pages.studio_export import render_export_tab
 from src.pages.studio_panel import render_studio_panel
 from src.ui.mock_exam import render_mock_exam
 from src.ui.publish_pack import render_publish_pack
+from src.ui.video_chat import render_video_chat
 
 
 def _is_mobile_ua() -> bool:
@@ -544,6 +545,16 @@ def render_studio_page():
         if is_guest: st.info(T("login_sub"))
         else:
             save_analysis(user, record); trim_history(user, keep=HIST_KEEP[tier])
+            try:
+                from src.study_log import log_study
+                log_study(user, "analysis", str(record.get("video_id", "")))
+            except Exception:
+                pass
+            try:
+                from src.study_log import log_study
+                log_study(user, "analysis", str(record.get("video_id", "")))
+            except Exception:
+                pass
             st.success(f"Analyse terminée en {elapsed:.1f} s.")
         st.session_state.result = record
 
@@ -624,20 +635,7 @@ def render_studio_page():
                     st.success("Ajouté aux favoris." if added else "Retiré des favoris."); st.rerun()
             st.markdown("---")
             st.markdown(f"#### {ic('msg', 18)} {T('res_ask')}", unsafe_allow_html=True)
-            if tier >= 3:
-                q = st.text_input(T("res_ask"), key="video_q", placeholder="Ex. Quel est le message principal de cette vidéo ?")
-                if st.button(T("send"), key="studio_send_question", use_container_width=True):
-                    if q.strip(): ans, refs = answer_question(q, data["notes"]); st.session_state.last_qa = (q, ans, refs)
-                if st.session_state.get("last_qa"):
-                    qq, ans, refs = st.session_state.last_qa
-                    st.markdown(f"""
-                    <div class="qa-box">
-                        <b>Question :</b> {_html.escape(qq)}<br><br>
-                        <b>Réponse :</b> {_html.escape(ans)}
-                    </div>
-                    """, unsafe_allow_html=True)
-                    if refs: st.caption(f"Sections utilisées : {', '.join(map(str, refs))}")
-            else: _render_lock("Chat vidéo IA", "Disponible avec Premium+.")
+            render_video_chat(data, tier, user, header=False)
             st.markdown("---")
             st.markdown(f"#### {ic('award', 18)} {T('res_quiz')}", unsafe_allow_html=True)
             if tier >= 2:
