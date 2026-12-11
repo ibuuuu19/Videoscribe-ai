@@ -49,7 +49,19 @@ def _step_indicator(current):
     st.markdown("".join(parts), unsafe_allow_html=True)
 
 
+def capture_ref() -> str:
+    """Mémorise le code parrain du lien `?ref=CODE` (il survit au changement de page). À appeler aussi au tout début de app.py."""
+    try:
+        v = str(st.query_params.get("ref", "") or "").strip().upper()[:30]
+    except Exception:
+        v = ""
+    if v:
+        st.session_state["_ref_pending"] = v
+    return st.session_state.get("_ref_pending", "")
+
+
 def render_register_wizard():
+    capture_ref()
     step = st.session_state.get("reg_step", 1)
     _step_indicator(step)
     if step == 1:
@@ -61,7 +73,16 @@ def render_register_wizard():
             format_func=lambda l: LANGS[l],
             key="reg_lang_widget"
         )
-        parrain = st.text_input("Code parrain", value="", max_chars=12)
+        parrain = st.text_input("Code parrain", value=st.session_state.get("reg_parrain") or st.session_state.get("_ref_pending", ""),
+                                max_chars=30, key="reg_parrain_in")
+        if (parrain or "").strip():
+            try:
+                from src.referral import resolve_code, _mask
+                _p = resolve_code(parrain)
+                if _p: st.caption(f"✓ Parrain : {_mask(_p)}")
+                else: st.caption("Code non reconnu (vous pouvez continuer sans).")
+            except Exception:
+                pass
         email = (e or "").strip(); verified = st.session_state.get("reg_email_verified", False)
         if email and not verified:
             st.markdown("---"); _m = st.session_state.get("reg_msg")
@@ -143,9 +164,12 @@ def render_register_wizard():
                         notify_admins("user", f"Nouveau compte : **{uname}**")
                         pc = st.session_state.get("reg_parrain","")
                         if pc:
-                            for ref, ru in list_users().items():
-                                if get_referral_code(ref).upper() == pc:
-                                    notify(ref, "users", f"Filleul inscrit : **{uname}** → +3 jours gratuits")
+                            try:
+                                from src.referral import register_referral   # registre + notification du parrain
+                                register_referral(pc, uname)
+                            except Exception:
+                                pass
+                        st.session_state.pop("_ref_pending", None)
                         st.session_state.update(user=uname, role="client", token=create_session(uname), theme=st.session_state.get("reg_th","light"), cfg_translate=st.session_state.get("reg_tr",True),
                         cfg_lang=chosen, cfg_target=chosen if chosen!="fr" else "fr",
                         reg_step=1, reg_code_sent=False, reg_email_verified=False, reg_code=None, reg_msg=None, page="analyse")
@@ -277,6 +301,7 @@ html body .stApp .vsa-st.active span{{color:{ink} !important;}}
 
 
 def render_login():
+    capture_ref()
     render_navbar()
     _css()
     L = _l()
@@ -327,6 +352,7 @@ def render_login():
 
 
 def render_register_page():
+    capture_ref()
     render_navbar()
     _css()
     L = _l()

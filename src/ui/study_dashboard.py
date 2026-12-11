@@ -18,11 +18,12 @@ def _save_goal(user: str) -> None:
     st.toast(TN("n_sd_goal_saved"))
 
 
-def render_study_dashboard(user: str, tier: int = 0) -> None:
+def render_study_dashboard(user: str, tier: int = 0, header: bool = True) -> None:
     if not user:
         return
     apply_widget_fix()
-    st.markdown("### 📈 " + TN("n_sd_title"))
+    if header:
+        st.markdown("### 📈 " + TN("n_sd_title"))
     goal, done, run = get_goal(user), week_count(user), streak(user)
     scores = recent_scores(user)
     avg = round(sum(s for _, s in scores) / len(scores)) if scores else None

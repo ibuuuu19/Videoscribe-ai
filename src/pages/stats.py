@@ -246,6 +246,7 @@ html body .stApp [class*="st-key-sx_"] button[aria-checked="false"]:hover{{ bord
 html body .stApp .st-key-sx_period [data-baseweb="button-group"], html body .stApp .st-key-sx_metric [data-baseweb="button-group"]{{ gap:.25rem; }}
 html body .stApp .st-key-sx_go button, html body .stApp [class*="st-key-sx_up_"] button{{ border-radius:14px !important; font-weight:800 !important; min-height:2.8rem; }}
 html body .stApp .st-key-sx_go button, html body .stApp [class*="st-key-sx_up_"] button[kind="primary"]{{ background:linear-gradient(135deg,{acc},{accd}) !important; color:#fff !important; border:0 !important; box-shadow:0 10px 24px color-mix(in srgb,{acc} 35%,transparent); }}
+html body .stApp div[data-testid="stVerticalBlock"].st-key-sx_study, html body .stApp div[data-testid="stVerticalBlock"].st-key-sx_referral{{ background:{card} !important; border:1px solid {t["line"]} !important; border-radius:24px !important; padding:1.2rem 1.3rem 1.25rem !important; box-shadow:{t["shadow"]} !important; }}
 html body .stApp .st-key-sx_dl button{{ border-radius:14px !important; font-weight:800 !important; min-height:2.9rem; background:linear-gradient(135deg,{acc},{accd}) !important; color:#fff !important; border:0 !important; box-shadow:0 10px 24px color-mix(in srgb,{acc} 35%,transparent); }}
 </style>""", unsafe_allow_html=True)
 
@@ -281,6 +282,25 @@ def _segmented(key, options, labels, default):
     return v or default
 
 
+def _extras(user: str, tier: int, with_study: bool = True) -> None:
+    """Blocs ajoutés : tableau de bord d'étude (série, objectif, scores) et parrainage (filleuls, paliers)."""
+    try:
+        from src.ui.i18n_new import TN
+        if with_study:
+            from src.ui.study_dashboard import render_study_dashboard
+            st.markdown('<div style="height:1rem"></div>', unsafe_allow_html=True)
+            with _keyed("sx_study"):
+                st.markdown(f'<div class="sx-ct" style="margin-bottom:.8rem">{TN("n_sd_title")}</div>', unsafe_allow_html=True)
+                render_study_dashboard(user, tier, header=False)
+        from src.ui.referral_panel import render_referral_stats
+        st.markdown('<div style="height:1rem"></div>', unsafe_allow_html=True)
+        with _keyed("sx_referral"):
+            st.markdown(f'<div class="sx-ct" style="margin-bottom:.8rem">{TN("n_rf_title")}</div>', unsafe_allow_html=True)
+            render_referral_stats(user, header=False)
+    except Exception:
+        pass   # ces blocs ne doivent jamais casser la page Statistiques
+
+
 def render_stats(user: str, tier: int, hist: list) -> None:
     L = _L[_lang()]
     _css()
@@ -297,6 +317,7 @@ def render_stats(user: str, tier: int, hist: list) -> None:
     if not hist:
         st.markdown(f'<div class="sx-card sx-emptyc"><div class="sx-logo">{_svg("chart", 26)}</div><div class="sx-lkt">{L["empty_t"]}</div><div class="sx-lkd" style="margin-bottom:1rem">{L["empty_d"]}</div></div>', unsafe_allow_html=True)
         st.button(L["go"], key="sx_go", on_click=_to_studio, use_container_width=True, type="primary")
+        _extras(user, tier, with_study=False)
         return
 
     # ── Données de la période ──
@@ -427,3 +448,5 @@ def render_stats(user: str, tier: int, hist: list) -> None:
         st.download_button(T("dl_report"), rep.encode("utf-8"), file_name=f"rapport_{user}.md", mime="text/markdown", use_container_width=True, key="sx_dl")
     else:
         _lock_card(L, "wk", L["lock_wk"], L["lock_wk_d"], 3)
+
+    _extras(user, tier)

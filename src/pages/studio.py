@@ -551,8 +551,8 @@ def render_studio_page():
             except Exception:
                 pass
             try:
-                from src.study_log import log_study
-                log_study(user, "analysis", str(record.get("video_id", "")))
+                from src.referral import mark_active   # 1re analyse d'un filleul → +3 jours au parrain
+                mark_active(user)
             except Exception:
                 pass
             st.success(f"Analyse terminée en {elapsed:.1f} s.")
