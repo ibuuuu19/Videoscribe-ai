@@ -14,6 +14,12 @@ import streamlit as st
 
 NEW = {
 "fr": {
+ "n_rf_title": "Mon parrainage", "n_rf_signups": "Inscrits", "n_rf_active": "Filleuls actifs", "n_rf_days": "Jours gagnés",
+ "n_rf_rule": "Un filleul est actif dès sa première analyse : vous gagnez alors +{d} jours gratuits.",
+ "n_rf_level": "Niveau atteint : {name}", "n_rf_next": "{a} / {t} filleuls actifs — encore {left} pour le niveau {name}",
+ "n_rf_max": "Niveau maximum atteint, merci pour votre soutien !", "n_rf_code": "Votre code de parrainage", "n_rf_share": "Partager sur WhatsApp",
+ "n_rf_wa": "Je te recommande VideoScribe AI pour résumer des vidéos YouTube. Inscris-toi avec mon lien : {link}",
+ "n_rf_recent": "Derniers filleuls", "n_rf_col_user": "Filleul", "n_rf_col_date": "Inscrit le", "n_rf_col_active": "Actif", "n_rf_none": "Aucun filleul pour l'instant : partagez votre lien !",
  "n_vc_s1": "Quel est le message principal ?", "n_vc_s2": "Résume en 3 points clés", "n_vc_s3": "Quels exemples sont donnés ?", "n_vc_src": "Sections utilisées : {s}", "n_vc_dl": "Télécharger la conversation (.txt)", "n_vc_try": "Essayez :",
  # Chat vidéo + tableau de bord
  "n_vc_title": "Chat avec la vidéo", "n_vc_locked": "Chat vidéo IA — disponible avec Premium+.",
@@ -64,6 +70,12 @@ NEW = {
  "n_pp_dl": "Télécharger (.txt)", "n_pp_lang": "français correct (vrais accents et apostrophes, phrases complètes)",
 },
 "en": {
+ "n_rf_title": "My referrals", "n_rf_signups": "Sign-ups", "n_rf_active": "Active referrals", "n_rf_days": "Days earned",
+ "n_rf_rule": "A referral becomes active after their first analysis: you then earn +{d} free days.",
+ "n_rf_level": "Level reached: {name}", "n_rf_next": "{a} / {t} active referrals — {left} more for the {name} level",
+ "n_rf_max": "Top level reached, thank you for your support!", "n_rf_code": "Your referral code", "n_rf_share": "Share on WhatsApp",
+ "n_rf_wa": "I recommend VideoScribe AI to summarize YouTube videos. Sign up with my link: {link}",
+ "n_rf_recent": "Latest referrals", "n_rf_col_user": "Referral", "n_rf_col_date": "Joined", "n_rf_col_active": "Active", "n_rf_none": "No referrals yet: share your link!",
  "n_vc_s1": "What is the main message?", "n_vc_s2": "Summarize in 3 key points", "n_vc_s3": "What examples are given?", "n_vc_src": "Sections used: {s}", "n_vc_dl": "Download conversation (.txt)", "n_vc_try": "Try:",
  "n_vc_title": "Chat with the video", "n_vc_locked": "AI video chat — available with Premium+.",
  "n_vc_hint": "Ask a question: answers rely only on this video's notes.", "n_vc_ask": "Your question", "n_vc_ph": "E.g. What is the main idea?",
@@ -109,6 +121,12 @@ NEW = {
  "n_pp_dl": "Download (.txt)", "n_pp_lang": "correct English (full sentences)",
 },
 "es": {
+ "n_rf_title": "Mis referidos", "n_rf_signups": "Registros", "n_rf_active": "Referidos activos", "n_rf_days": "Días ganados",
+ "n_rf_rule": "Un referido pasa a activo tras su primer análisis: entonces ganas +{d} días gratis.",
+ "n_rf_level": "Nivel alcanzado: {name}", "n_rf_next": "{a} / {t} referidos activos — faltan {left} para el nivel {name}",
+ "n_rf_max": "¡Nivel máximo alcanzado, gracias por tu apoyo!", "n_rf_code": "Tu código de referido", "n_rf_share": "Compartir en WhatsApp",
+ "n_rf_wa": "Te recomiendo VideoScribe AI para resumir vídeos de YouTube. Regístrate con mi enlace: {link}",
+ "n_rf_recent": "Últimos referidos", "n_rf_col_user": "Referido", "n_rf_col_date": "Registro", "n_rf_col_active": "Activo", "n_rf_none": "Aún no tienes referidos: ¡comparte tu enlace!",
  "n_vc_s1": "¿Cuál es el mensaje principal?", "n_vc_s2": "Resume en 3 puntos clave", "n_vc_s3": "¿Qué ejemplos se dan?", "n_vc_src": "Secciones usadas: {s}", "n_vc_dl": "Descargar conversación (.txt)", "n_vc_try": "Prueba:",
  "n_vc_title": "Chat con el vídeo", "n_vc_locked": "Chat de vídeo con IA — disponible con Premium+.",
  "n_vc_hint": "Haz una pregunta: las respuestas se basan solo en las notas de este vídeo.", "n_vc_ask": "Tu pregunta", "n_vc_ph": "Ej. ¿Cuál es la idea principal?",
@@ -154,6 +172,12 @@ NEW = {
  "n_pp_dl": "Descargar (.txt)", "n_pp_lang": "español correcto (frases completas)",
 },
 "de": {
+ "n_rf_title": "Meine Empfehlungen", "n_rf_signups": "Anmeldungen", "n_rf_active": "Aktive Empfohlene", "n_rf_days": "Gewonnene Tage",
+ "n_rf_rule": "Ein Empfohlener ist nach seiner ersten Analyse aktiv: Sie erhalten dann +{d} kostenlose Tage.",
+ "n_rf_level": "Erreichte Stufe: {name}", "n_rf_next": "{a} / {t} aktive Empfohlene — noch {left} bis zur Stufe {name}",
+ "n_rf_max": "Höchste Stufe erreicht, danke für Ihre Unterstützung!", "n_rf_code": "Ihr Empfehlungscode", "n_rf_share": "Auf WhatsApp teilen",
+ "n_rf_wa": "Ich empfehle VideoScribe AI zum Zusammenfassen von YouTube-Videos. Melde dich mit meinem Link an: {link}",
+ "n_rf_recent": "Letzte Empfohlene", "n_rf_col_user": "Empfohlener", "n_rf_col_date": "Angemeldet am", "n_rf_col_active": "Aktiv", "n_rf_none": "Noch keine Empfohlenen: Teilen Sie Ihren Link!",
  "n_vc_s1": "Was ist die Kernbotschaft?", "n_vc_s2": "In 3 Kernpunkten zusammenfassen", "n_vc_s3": "Welche Beispiele werden genannt?", "n_vc_src": "Verwendete Abschnitte: {s}", "n_vc_dl": "Unterhaltung herunterladen (.txt)", "n_vc_try": "Probieren Sie:",
  "n_vc_title": "Chat mit dem Video", "n_vc_locked": "KI-Video-Chat — verfügbar mit Premium+.",
  "n_vc_hint": "Stellen Sie eine Frage: Die Antworten stützen sich nur auf die Notizen dieses Videos.", "n_vc_ask": "Ihre Frage", "n_vc_ph": "z. B. Was ist die Hauptidee?",

@@ -101,8 +101,8 @@ def render_admin():
     if not users:
         st.warning("⚠️ Base de données indisponible — mode dégradé (aucun client chargé)")
 
-    tab_stats, tab_clients, tab_create, tab_msgs, tab_promo, tab_subs = st.tabs([
-        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs"), "Promos & essais", "Abonnements"
+    tab_stats, tab_clients, tab_create, tab_msgs, tab_promo, tab_subs, tab_ref = st.tabs([
+        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs"), "Promos & essais", "Abonnements", "Parrainage"
     ])
     with tab_stats:
         c1,c2,c3,c4,c5 = st.columns(5)
@@ -304,4 +304,7 @@ def render_admin():
                 reset_reminders(sb_user); st.success("Rappels effacés.")
         else:
             st.info("Aucun compte.")
+    with tab_ref:
+        from src.ui.referral_panel import render_referral_admin
+        render_referral_admin()
     render_footer(compact=True)

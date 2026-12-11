@@ -115,6 +115,9 @@ perf.mark('imports')
 from src.ui.mobile import render_mobile_shell
 from src.pages.history import render_historique as render_historique_v2
 
+from src.pages.auth import capture_ref
+capture_ref()
+
 # ═══ Créer les dossiers nécessaires (cloud) ═══
 for folder in ["data", "cache", "exports", "output", "data/avatars"]:
     Path(folder).mkdir(parents=True, exist_ok=True)
