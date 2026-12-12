@@ -40,6 +40,8 @@ from src.pages.studio_panel import render_studio_panel
 from src.ui.mock_exam import render_mock_exam
 from src.ui.publish_pack import render_publish_pack
 from src.ui.video_chat import render_video_chat
+from src.ui.flashcards_ui import render_flashcards
+from src.pages.social_page import render_share_button
 
 
 def _is_mobile_ua() -> bool:
@@ -663,6 +665,14 @@ def render_studio_page():
             st.markdown(f"#### {ic('spark', 18)} Pack publication YouTube", unsafe_allow_html=True)
             if tier >= 2: render_publish_pack(data, tier, header=False)
             else: _render_lock("Pack publication YouTube", "Disponible avec Premium.")
+            st.markdown("---")
+            st.markdown(f"#### {ic('calendar', 18)} Flashcards & révision espacée", unsafe_allow_html=True)
+            if tier >= 1: render_flashcards(data, tier, user, header=False)
+            else: _render_lock("Flashcards & révision espacée", "Disponible à partir du plan Basique.")
+            st.markdown("---")
+            try:
+                if user: render_share_button(data, tier, user)
+            except Exception: pass
             st.markdown("---")
             st.markdown(f"#### {ic('target', 18)} {T('res_actions')}", unsafe_allow_html=True)
             if tier >= 3:
