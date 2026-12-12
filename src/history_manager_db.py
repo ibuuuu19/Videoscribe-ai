@@ -12,7 +12,7 @@ Usage:
 
 import json
 from datetime import datetime
-from src.core.db import db_cursor
+from src.core.db import db_cursor, read_retry
 
 _SCHEMA_OK = False
 
@@ -69,19 +69,21 @@ def get_history(username):
     if not user_id:
         return []
 
-    with db_cursor() as cur:
-        cur.execute(
-            """
-            SELECT video_id, title, lang, notes, keywords, questions,
-                   total_words, num_chunks, processing_time, date, folder
-            FROM history
-            WHERE user_id = %s
-            ORDER BY date DESC
-            """,
-            (user_id,),
-        )
-        rows = cur.fetchall()
+    def _q():
+        with db_cursor() as cur:
+            cur.execute(
+                """
+                SELECT video_id, title, lang, notes, keywords, questions,
+                       total_words, num_chunks, processing_time, date, folder
+                FROM history
+                WHERE user_id = %s
+                ORDER BY date DESC
+                """,
+                (user_id,),
+            )
+            return cur.fetchall()
 
+    rows = read_retry(_q)       # rejoue la lecture si la connexion SSL est coupée en route
     return [_row_to_record(row) for row in rows]
 
 

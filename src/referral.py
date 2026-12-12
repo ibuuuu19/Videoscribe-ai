@@ -213,6 +213,15 @@ def delete_alias(alias: str) -> None:
     al = list_aliases(); al.pop(_norm(alias), None); _cfg_set("aliases", al)
 
 
+def codes_of(user: str) -> dict:
+    """Codes d'un utilisateur : {'custom': [alias…], 'default': code généré}."""
+    try:
+        d = _own_code(user)
+    except Exception:
+        d = ""
+    return {"custom": sorted(a for a, u in list_aliases().items() if u == user), "default": d}
+
+
 def resolve_code(code: str) -> str:
     """Nom d'utilisateur du parrain pour un code (alias personnalisé ou code généré), sinon ''."""
     c = _norm(code)
