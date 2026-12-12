@@ -14,6 +14,7 @@ import streamlit as st
 
 NEW = {
 "fr": {
+ "n_rf_custom": "Votre code personnalisé", "n_rf_default": "Code standard (fonctionne aussi)", "n_rf_see": "Voir mes statistiques de parrainage", "n_rf_page_rule": "Partagez votre code ou votre lien : chaque filleul qui fait sa première analyse vous rapporte +{d} jours gratuits, et des récompenses se débloquent par paliers.",
  "n_rf_title": "Mon parrainage", "n_rf_signups": "Inscrits", "n_rf_active": "Filleuls actifs", "n_rf_days": "Jours gagnés",
  "n_rf_rule": "Un filleul est actif dès sa première analyse : vous gagnez alors +{d} jours gratuits.",
  "n_rf_level": "Niveau atteint : {name}", "n_rf_next": "{a} / {t} filleuls actifs — encore {left} pour le niveau {name}",
@@ -70,6 +71,7 @@ NEW = {
  "n_pp_dl": "Télécharger (.txt)", "n_pp_lang": "français correct (vrais accents et apostrophes, phrases complètes)",
 },
 "en": {
+ "n_rf_custom": "Your custom code", "n_rf_default": "Standard code (also works)", "n_rf_see": "See my referral stats", "n_rf_page_rule": "Share your code or link: each referral who runs a first analysis earns you +{d} free days, and rewards unlock by tiers.",
  "n_rf_title": "My referrals", "n_rf_signups": "Sign-ups", "n_rf_active": "Active referrals", "n_rf_days": "Days earned",
  "n_rf_rule": "A referral becomes active after their first analysis: you then earn +{d} free days.",
  "n_rf_level": "Level reached: {name}", "n_rf_next": "{a} / {t} active referrals — {left} more for the {name} level",
@@ -121,6 +123,7 @@ NEW = {
  "n_pp_dl": "Download (.txt)", "n_pp_lang": "correct English (full sentences)",
 },
 "es": {
+ "n_rf_custom": "Tu código personalizado", "n_rf_default": "Código estándar (también funciona)", "n_rf_see": "Ver mis estadísticas de referidos", "n_rf_page_rule": "Comparte tu código o enlace: cada referido que haga su primer análisis te da +{d} días gratis, y las recompensas se desbloquean por niveles.",
  "n_rf_title": "Mis referidos", "n_rf_signups": "Registros", "n_rf_active": "Referidos activos", "n_rf_days": "Días ganados",
  "n_rf_rule": "Un referido pasa a activo tras su primer análisis: entonces ganas +{d} días gratis.",
  "n_rf_level": "Nivel alcanzado: {name}", "n_rf_next": "{a} / {t} referidos activos — faltan {left} para el nivel {name}",
@@ -172,6 +175,7 @@ NEW = {
  "n_pp_dl": "Descargar (.txt)", "n_pp_lang": "español correcto (frases completas)",
 },
 "de": {
+ "n_rf_custom": "Ihr persönlicher Code", "n_rf_default": "Standardcode (funktioniert auch)", "n_rf_see": "Meine Empfehlungsstatistik ansehen", "n_rf_page_rule": "Teilen Sie Ihren Code oder Link: Jeder Empfohlene mit einer ersten Analyse bringt Ihnen +{d} kostenlose Tage, Belohnungen werden stufenweise freigeschaltet.",
  "n_rf_title": "Meine Empfehlungen", "n_rf_signups": "Anmeldungen", "n_rf_active": "Aktive Empfohlene", "n_rf_days": "Gewonnene Tage",
  "n_rf_rule": "Ein Empfohlener ist nach seiner ersten Analyse aktiv: Sie erhalten dann +{d} kostenlose Tage.",
  "n_rf_level": "Erreichte Stufe: {name}", "n_rf_next": "{a} / {t} aktive Empfohlene — noch {left} bis zur Stufe {name}",

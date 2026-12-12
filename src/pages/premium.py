@@ -675,7 +675,20 @@ Activation sous 24h ({days} jours).
     if not _prem_is_guest:
         st.markdown("---")
         st.markdown(f"<h3 style='display:flex;align-items:center;'>{ic('users', 22)} {T('referral_title')}</h3>", unsafe_allow_html=True)
-        code = get_referral_code(_prem_user)
-        st.markdown(f"<div class='newfeat'>{ic('key', 18)} <span>{T('referral_share')} <b>{code}</b> {T('referral_each')}</span></div>", unsafe_allow_html=True)
+        try:
+            from src import referral as _rf
+            _cd = _rf.codes_of(_prem_user)
+            _cnt = _rf.counts(_prem_user)
+            _main = _cd["custom"][0] if _cd["custom"] else (_cd["default"] or get_referral_code(_prem_user))
+            _lab = TN("n_rf_custom") if _cd["custom"] else T("referral_share")
+            st.markdown(f"<div class='newfeat'>{ic('key', 18)} <span>{_lab} : <b>{_main}</b></span></div>", unsafe_allow_html=True)
+            if _cd["custom"] and _cd["default"]:
+                st.markdown(f"<div class='newfeat'>{ic('key', 18)} <span>{TN('n_rf_default')} : <b>{_cd['default']}</b></span></div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='newfeat'>{ic('users', 18)} <span>{TN('n_rf_page_rule', d=_rf.BONUS_DAYS)} "
+                        f"<b>{_cnt['active']}</b> {TN('n_rf_active').lower()} · <b>{_cnt['signups']}</b> {TN('n_rf_signups').lower()}</span></div>", unsafe_allow_html=True)
+            st.button(TN("n_rf_see"), key="pm_ref_stats", use_container_width=True, on_click=lambda: st.session_state.update(page="stats"))
+        except Exception:
+            code = get_referral_code(_prem_user)
+            st.markdown(f"<div class='newfeat'>{ic('key', 18)} <span>{T('referral_share')} <b>{code}</b> {T('referral_each')}</span></div>", unsafe_allow_html=True)
     st.markdown("<div style='height:2rem;'></div>", unsafe_allow_html=True)
     render_footer(compact=True)
