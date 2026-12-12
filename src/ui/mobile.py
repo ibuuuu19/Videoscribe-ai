@@ -46,6 +46,8 @@ _PATHS = {
     "film":   '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5M16 4v5M10 13l5 3-5 3z"/>',
     "phone":  '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
     "tool":   '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    "cards":  '<rect x="7" y="3" width="14" height="14" rx="2.2"/><path d="M17 21H5a2 2 0 01-2-2V7"/><path d="M11 8h6M11 12h4"/>',
+    "users":  '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.2a6.5 6.5 0 013 5.8"/>',
     "gem":    '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21L9 9M12 21l3-12"/>',
 }
 
@@ -218,6 +220,8 @@ _CSS = """
   .stApp [data-testid="stSidebar"] .st-key-nav_historique button { --ic:@m_grid@; }
   .stApp [data-testid="stSidebar"] .st-key-nav_stats button { --ic:@m_chart@; }
   .stApp [data-testid="stSidebar"] .st-key-nav_contact button { --ic:@m_phone@; }
+  .stApp [data-testid="stSidebar"] .st-key-nav_revision button { --ic:@m_cards@; }
+  .stApp [data-testid="stSidebar"] .st-key-nav_communaute button { --ic:@m_users@; }
   .stApp [data-testid="stSidebar"] .st-key-nav_notifs button { --ic:@m_bell@; }
   .stApp [data-testid="stSidebar"] .st-key-nav_admin button { --ic:@m_tool@; }
   /* Carte « Passer à Premium » en bas du tiroir */
@@ -252,7 +256,7 @@ def render_mobile_shell(user: str, role: str, tier: int) -> None:
                  f'padding:0 5px; border-radius:999px; background:#EF4444; color:#fff; font-size:.66rem; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid {solid}; }}')
 
     css = _CSS.replace("$P", _P).replace("@BADGE@", badge).replace("@surface_solid@", solid)
-    for name in ("home", "grid", "chart", "star", "plus", "bell", "menu", "close", "film", "phone", "tool", "gem"):
+    for name in ("home", "grid", "chart", "star", "plus", "bell", "menu", "close", "film", "phone", "tool", "gem", "cards", "users"):
         css = css.replace(f"@m_{name}@", _mask(name, 2.8 if name == "plus" else 2))
     hx = t["acc"].lstrip("#")
     try:

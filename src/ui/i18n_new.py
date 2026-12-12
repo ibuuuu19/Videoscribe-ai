@@ -243,3 +243,12 @@ def TN(key: str, **kw) -> str:
         return txt.format(**kw) if kw else txt
     except (KeyError, IndexError):
         return txt
+
+
+# ── textes des flashcards et de la communauté (fichier séparé : i18n_social.py) ──
+try:
+    from src.ui.i18n_social import EXTRA as _EXTRA  # type: ignore[import-not-found]
+    for _l in NEW:
+        NEW[_l].update(_EXTRA.get(_l, {}))
+except Exception:
+    pass

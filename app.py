@@ -28,6 +28,7 @@ from src.export_utils import (export_to_markdown, export_to_pdf, export_to_obsid
 from src.user_manager import (register_user, authenticate, ensure_admin, list_users,
 delete_user, set_active, reset_password, set_plan, get_plan, get_tier, ADMIN_USER, ADMIN_PASS)
 from src.history_manager import save_analysis, get_history, clear_history, count_today, trim_history
+from src.ui.i18n_new import TN
 from src.session_manager import create_session, get_session_user, delete_session
 from src.payment import create_payment, check_payment
 from src.contact_manager import save_message, get_messages, mark_read, delete_message
@@ -114,9 +115,6 @@ from src.ui import fast as _fast
 perf.mark('imports')
 from src.ui.mobile import render_mobile_shell
 from src.pages.history import render_historique as render_historique_v2
-
-from src.pages.auth import capture_ref
-capture_ref()
 
 # ═══ Créer les dossiers nécessaires (cloud) ═══
 for folder in ["data", "cache", "exports", "output", "data/avatars"]:
@@ -594,7 +592,7 @@ def render_config():
 # ⚠️ render_admin extrait dans src/pages/admin.py
 # ═══════════════ ROUTAGE ═══════════════
 _VALID_PAGES = {"accueil","analyse","premium","historique","stats","config","contact",
-"notifs","about","login","register"}
+"notifs","about","login","register","communaute","revision"}
 perf.mark('avant auth')
 if st.session_state.user is None:
     # Streamlit Cloud : les cookies arrivent avec un léger retard au 1er rendu → on attend (≤ ~4 s) au lieu d'afficher
@@ -685,8 +683,8 @@ _inject_rail(st.session_state.get("cfg_accent", "#2E6DB4"))
 with st.sidebar:
     st.markdown(f'<div class="qbrand">{logo_html(34)}<span style="margin-left:8px;"><b>VideoScribe</b> AI</span></div>', unsafe_allow_html=True)
     st.markdown(f'<div class="qcap">{T("menu")}</div>', unsafe_allow_html=True)
-    for label, key in [(T("m_analyse"),"analyse"),(T("m_premium"),"premium"),(T("m_history"),"historique"),(T("m_stats"),"stats"), (T("m_contact"),"contact")]:
-        if is_guest and key in ("profil","historique","stats","config"): continue
+    for label, key in [(T("m_analyse"),"analyse"),(T("m_premium"),"premium"),(T("m_history"),"historique"),(T("m_stats"),"stats"), (TN("n_fc_page"),"revision"), (TN("n_so_title"),"communaute"), (T("m_contact"),"contact")]:
+        if is_guest and key in ("profil","historique","stats","config","revision","communaute"): continue
         st.button(label, key=f"nav_{key}", use_container_width=True, type="primary" if st.session_state.page == key else "secondary", on_click=_nav_to, args=(key,))
     if not is_guest:
         st.markdown(f'<div class="qcap">{T("activity")}</div>', unsafe_allow_html=True); _n = unread_count(user)
@@ -779,6 +777,16 @@ _js_icons = _json.dumps({
     "Extensions": ic("tool",16), "Plugins": ic("tool",16),
     "Dev": ic("code",16), "Skills": ic("spark",16), "Connect": ic("link",16), "Memory": ic("clock",16),
 }, ensure_ascii=False)
+
+# Icônes des pages « Révision » et « Communauté » (menu latéral, rail replié) — toutes langues
+def _vs_svg(paths, size=16):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
+_ic_cards = _vs_svg('<rect x="7" y="3" width="14" height="14" rx="2.2"/><path d="M17 21H5a2 2 0 01-2-2V7"/><path d="M11 8h6M11 12h4"/>')
+_ic_users = _vs_svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18.5 14.2a6.5 6.5 0 013 5.8"/>')
+_js_icons = _json.dumps({**_json.loads(_js_icons),
+    "Révision": _ic_cards, "Review": _ic_cards, "Repaso": _ic_cards, "Wiederholen": _ic_cards,
+    "Communauté": _ic_users, "Community": _ic_users, "Comunidad": _ic_users}, ensure_ascii=False)
 
 _components.html(f"""<script>
 (function () {{
@@ -875,6 +883,8 @@ if page == "analyse":
     st.stop()
 if page == "profil" and not is_guest: _R("profil", render_profil); st.stop()
 if page == "premium": _R("premium", render_premium); st.stop()
+if page == "communaute" and not is_guest: _R("communaute", lambda: __import__("src.pages.social_page", fromlist=["render_social"]).render_social(user, tier)); st.stop()
+if page == "revision" and not is_guest: _R("revision", lambda: __import__("src.ui.flashcards_ui", fromlist=["render_review_page"]).render_review_page(user, tier)); st.stop()
 if page == "historique" and not is_guest: _R("historique", render_historique_v2, user, tier); st.stop()
 if page == "stats" and not is_guest: _R("stats", render_stats); st.stop()
 if page != "config": st.session_state.cfg_open = False

@@ -101,8 +101,8 @@ def render_admin():
     if not users:
         st.warning("⚠️ Base de données indisponible — mode dégradé (aucun client chargé)")
 
-    tab_stats, tab_clients, tab_create, tab_msgs, tab_promo, tab_subs, tab_ref = st.tabs([
-        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs"), "Promos & essais", "Abonnements", "Parrainage"
+    tab_stats, tab_clients, tab_create, tab_msgs, tab_promo, tab_subs, tab_ref, tab_soc = st.tabs([
+        T("tab_overview"), T("tab_clients"), T("tab_create"), T("tab_msgs"), "Promos & essais", "Abonnements", "Parrainage", "Communauté"
     ])
     with tab_stats:
         c1,c2,c3,c4,c5 = st.columns(5)
@@ -307,4 +307,7 @@ def render_admin():
     with tab_ref:
         from src.ui.referral_panel import render_referral_admin
         render_referral_admin()
+    with tab_soc:
+        from src.pages.social_page import render_social_admin
+        render_social_admin()
     render_footer(compact=True)

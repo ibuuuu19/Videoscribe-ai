@@ -609,16 +609,17 @@ Activation sous 24h ({days} jours).
     # ═══════════════════════════════════════════════════════════════
     _fr = st.session_state.get("cfg_lang", "fr") == "fr"
     _N = {
-        "basique": ["n_x_mock5", "n_x_folders3", "n_x_dash"],
-        "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10"],
-        "premium_plus": ["n_x_folders_inf"],
+        "free": ["n_x_so3"],
+        "basique": ["n_x_mock5", "n_x_folders3", "n_x_dash", "n_x_fc10", "n_x_so"],
+        "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10", "n_x_fc25"],
+        "premium_plus": ["n_x_folders_inf", "n_x_fc60"],
     }
     def _nf(key):
         return [TN(k) for k in _N.get(key, [])]
     plans_ui = [
     {"key":"free","icon":"spark","name":T("plan_free"),"tag":T("tag_free"),"monthly":0,"annual":0,"cta":T("get_free"),"hl":False,"plus":None,
      "accent":_A,"accent2":_A2,
-     "features":[T("ff1"),T("ff2"),T("ff3"),T("ff4"),T("ff5")],"new_features":[T("ff6"),T("ff7")]},
+     "features":[T("ff1"),T("ff2"),T("ff3"),T("ff4"),T("ff5")],"new_features":[T("ff6"),T("ff7")] + _nf("free")},
     {"key":"basique","icon":"zap","name":T("plan_basic"),"tag":T("tag_basic"),"monthly":1.99,"annual":19,"cta":T("get_bas"),"hl":False,"plus":T("plan_free"),"plus_key":"plus_free",
      "accent":_A,"accent2":_A2,
      "features":[T("fb1"),T("fb2"),T("fb3"),T("fb4"),T("fb5"),T("fb6")],"new_features":[T("fb7"),T("fb8"),T("fb9")] + _nf("basique")},

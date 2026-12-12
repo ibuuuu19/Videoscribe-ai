@@ -1,0 +1,300 @@
+"""
+Réseau social intégré : partage public de résumés, amis, likes, commentaires, signalements.
+
+Règles
+  • Un résumé partagé est PUBLIC (visible par tous les inscrits). L'auteur peut le retirer à tout moment.
+  • Plan Gratuit : SHARE_LIMIT_FREE partages actifs max ; autres plans : illimité.
+  • Commentaires : 500 caractères, COMMENTS_PER_DAY par jour et par personne.
+  • Signalement : à REPORT_HIDE signalements distincts, le partage est masqué automatiquement (l'admin décide ensuite).
+  • Amis : demande → acceptation (ou refus) ; on peut retirer un ami.
+
+Stockage : src.docstore (collections « posts » et « friends »).
+
+    from src.social import share_post, feed, toggle_like, add_comment, friends_of, send_request, ...
+"""
+
+import uuid
+from datetime import datetime
+
+from src import docstore  # type: ignore[import-not-found]
+
+SHARE_LIMIT_FREE = 3
+COMMENTS_PER_DAY = 30
+REPORT_HIDE = 3
+MAX_COMMENT = 500
+MAX_NOTES = 40
+
+
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def _list_users() -> dict:
+    from src.user_manager import list_users  # type: ignore[import-not-found]
+    return list_users()
+
+
+def _notify(user: str, icon: str, text: str) -> None:
+    try:
+        from src.notification_manager import notify  # type: ignore[import-not-found]
+        notify(user, icon, text)
+    except Exception:
+        pass
+
+
+# ───────────────────────── Partages ─────────────────────────
+def _posts() -> dict:
+    return docstore.all_docs("posts")
+
+
+def my_posts(user: str) -> list:
+    ps = [p for p in _posts().values() if p["author"] == user]
+    return sorted(ps, key=lambda p: p["created"], reverse=True)
+
+
+def is_shared(user: str, video_id: str) -> bool:
+    return any(p["video_id"] == video_id for p in my_posts(user))
+
+
+def can_share(user: str, tier: int) -> bool:
+    return tier >= 1 or len(my_posts(user)) < SHARE_LIMIT_FREE
+
+
+def share_post(user: str, tier: int, record: dict, tags=None) -> tuple[bool, str]:
+    """Partage un résumé. Renvoie (ok, code) ; code ∈ ok | already | limit | empty."""
+    notes = [str(n) for n in (record.get("notes") or [])][:MAX_NOTES]
+    if not notes:
+        return False, "empty"
+    if is_shared(user, record.get("video_id", "")):
+        return False, "already"
+    if not can_share(user, tier):
+        return False, "limit"
+    clean = []
+    for t in (tags or list(record.get("keywords") or [])[:5]):
+        t = str(t).strip().lower().lstrip("#")[:24]
+        if t and t not in clean:
+            clean.append(t)
+    pid = uuid.uuid4().hex[:10]
+    docstore.put("posts", pid, {
+        "id": pid, "author": user, "video_id": record.get("video_id", ""), "title": str(record.get("title", ""))[:140],
+        "lang": record.get("lang", ""), "notes": notes, "tags": clean[:6], "created": _now(),
+        "likes": [], "comments": [], "reports": [], "hidden": False,
+    })
+    return True, "ok"
+
+
+def unshare(user: str, post_id: str, admin: bool = False) -> bool:
+    p = docstore.get("posts", post_id)
+    if not p or (p["author"] != user and not admin):
+        return False
+    docstore.delete("posts", post_id)
+    return True
+
+
+def get_post(post_id: str):
+    return docstore.get("posts", post_id)
+
+
+def feed(query: str = "", tag: str = "", sort: str = "recent", authors=None, limit: int = 50) -> list:
+    """Fil public (hors masqués). sort : recent | popular. authors : restreint à ces auteurs (fil des amis)."""
+    q = (query or "").strip().lower()
+    tag = (tag or "").strip().lower().lstrip("#")
+    res = []
+    for p in _posts().values():
+        if p.get("hidden"):
+            continue
+        if authors is not None and p["author"] not in authors:
+            continue
+        if tag and tag not in p["tags"]:
+            continue
+        if q and q not in (p["title"] + " " + " ".join(p["tags"]) + " " + p["author"]).lower():
+            continue
+        res.append(p)
+    if sort == "popular":
+        res.sort(key=lambda p: (len(p["likes"]) * 2 + len(p["comments"]), p["created"]), reverse=True)
+    else:
+        res.sort(key=lambda p: p["created"], reverse=True)
+    return res[:limit]
+
+
+def top_tags(n: int = 12) -> list:
+    cnt: dict = {}
+    for p in _posts().values():
+        if not p.get("hidden"):
+            for t in p["tags"]:
+                cnt[t] = cnt.get(t, 0) + 1
+    return [t for t, _ in sorted(cnt.items(), key=lambda kv: -kv[1])[:n]]
+
+
+def toggle_like(user: str, post_id: str) -> bool:
+    """Renvoie True si le like est maintenant actif."""
+    p = docstore.get("posts", post_id)
+    if not p:
+        return False
+    if user in p["likes"]:
+        p["likes"].remove(user)
+        on = False
+    else:
+        p["likes"].append(user)
+        on = True
+        if p["author"] != user:
+            _notify(p["author"], "❤️", f"{user} a aimé ton résumé « {p['title'][:40]} »")
+    docstore.put("posts", post_id, p)
+    return on
+
+
+def comments_today(user: str) -> int:
+    day = datetime.now().date().isoformat()
+    return sum(1 for p in _posts().values() for c in p["comments"] if c["user"] == user and c["ts"].startswith(day))
+
+
+def add_comment(user: str, post_id: str, text: str) -> tuple[bool, str]:
+    text = (text or "").strip()[:MAX_COMMENT]
+    if len(text) < 2:
+        return False, "empty"
+    p = docstore.get("posts", post_id)
+    if not p or p.get("hidden"):
+        return False, "gone"
+    if comments_today(user) >= COMMENTS_PER_DAY:
+        return False, "limit"
+    p["comments"].append({"id": uuid.uuid4().hex[:8], "user": user, "text": text, "ts": _now()})
+    docstore.put("posts", post_id, p)
+    if p["author"] != user:
+        _notify(p["author"], "💬", f"{user} a commenté « {p['title'][:40]} »")
+    return True, "ok"
+
+
+def delete_comment(user: str, post_id: str, comment_id: str, admin: bool = False) -> bool:
+    p = docstore.get("posts", post_id)
+    if not p:
+        return False
+    for c in p["comments"]:
+        if c["id"] == comment_id and (c["user"] == user or p["author"] == user or admin):
+            p["comments"].remove(c)
+            docstore.put("posts", post_id, p)
+            return True
+    return False
+
+
+def report(user: str, post_id: str) -> bool:
+    p = docstore.get("posts", post_id)
+    if not p or p["author"] == user:
+        return False
+    if user not in p["reports"]:
+        p["reports"].append(user)
+        if len(p["reports"]) >= REPORT_HIDE:
+            p["hidden"] = True
+        docstore.put("posts", post_id, p)
+    return True
+
+
+def reported_posts() -> list:
+    return sorted([p for p in _posts().values() if p["reports"]], key=lambda p: -len(p["reports"]))
+
+
+def restore(post_id: str) -> None:
+    p = docstore.get("posts", post_id)
+    if p:
+        p.update(hidden=False, reports=[])
+        docstore.put("posts", post_id, p)
+
+
+# ───────────────────────── Amis ─────────────────────────
+def _fr(user: str) -> dict:
+    d = docstore.get("friends", user) or {}
+    return {"friends": d.get("friends", []), "incoming": d.get("incoming", []), "outgoing": d.get("outgoing", [])}
+
+
+def _put_fr(user: str, d: dict) -> None:
+    docstore.put("friends", user, d)
+
+
+def friends_of(user: str) -> list:
+    return sorted(_fr(user)["friends"])
+
+
+def requests_of(user: str) -> dict:
+    d = _fr(user)
+    return {"incoming": d["incoming"], "outgoing": d["outgoing"]}
+
+
+def relation(user: str, other: str) -> str:
+    """self | friend | incoming (il m'a invité) | outgoing (je l'ai invité) | none"""
+    if user == other:
+        return "self"
+    d = _fr(user)
+    if other in d["friends"]:
+        return "friend"
+    if other in d["incoming"]:
+        return "incoming"
+    if other in d["outgoing"]:
+        return "outgoing"
+    return "none"
+
+
+def send_request(user: str, other: str) -> str:
+    """Renvoie : sent | friends (demande croisée → amis) | self | unknown | exists."""
+    if user == other:
+        return "self"
+    if other not in _list_users():
+        return "unknown"
+    rel = relation(user, other)
+    if rel == "incoming":
+        accept(user, other)
+        return "friends"
+    if rel in ("friend", "outgoing"):
+        return "exists"
+    a, b = _fr(user), _fr(other)
+    a["outgoing"].append(other)
+    b["incoming"].append(user)
+    _put_fr(user, a)
+    _put_fr(other, b)
+    _notify(other, "👋", f"{user} t'a envoyé une demande d'ami")
+    return "sent"
+
+
+def accept(user: str, other: str) -> bool:
+    a, b = _fr(user), _fr(other)
+    if other not in a["incoming"]:
+        return False
+    a["incoming"].remove(other)
+    if other in b["outgoing"]:
+        b["outgoing"].remove(other)
+    for x, y, d in ((user, other, a), (other, user, b)):
+        if y not in d["friends"]:
+            d["friends"].append(y)
+        _put_fr(x, d)
+    _notify(other, "🤝", f"{user} a accepté ta demande d'ami")
+    return True
+
+
+def decline(user: str, other: str) -> None:
+    """Refuse (ou annule une demande envoyée)."""
+    a, b = _fr(user), _fr(other)
+    for lst, name in ((a["incoming"], other), (a["outgoing"], other), (b["incoming"], user), (b["outgoing"], user)):
+        if name in lst:
+            lst.remove(name)
+    _put_fr(user, a)
+    _put_fr(other, b)
+
+
+def remove_friend(user: str, other: str) -> None:
+    a, b = _fr(user), _fr(other)
+    if other in a["friends"]:
+        a["friends"].remove(other)
+    if user in b["friends"]:
+        b["friends"].remove(user)
+    _put_fr(user, a)
+    _put_fr(other, b)
+
+
+def search_users(user: str, q: str, limit: int = 8) -> list:
+    q = (q or "").strip().lower()
+    if len(q) < 2:
+        return []
+    return [u for u in sorted(_list_users()) if q in u.lower() and u != user][:limit]
+
+
+def stats(user: str) -> dict:
+    mine = my_posts(user)
+    return {"posts": len(mine), "likes": sum(len(p["likes"]) for p in mine), "friends": len(friends_of(user))}
