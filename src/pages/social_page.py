@@ -182,6 +182,11 @@ def render_social(user: str, tier: int = 0) -> None:
     apply_widget_fix()
     st.markdown("## 🌍 " + TN("n_so_title"))
     st.caption(TN("n_so_sub"))
+    try:
+        from src.ui.help_assistant import render_help_hint  # type: ignore[import-not-found]
+        render_help_hint("communaute")
+    except Exception:
+        pass
     req_n = len(so.requests_of(user)["incoming"])
     t1, t2, t3 = st.tabs([TN("n_so_tab_feed"), TN("n_so_tab_friends") + (f" ({req_n})" if req_n else ""), TN("n_so_tab_mine")])
     with t1:

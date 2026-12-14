@@ -144,6 +144,11 @@ def render_flashcards(result: dict, tier: int, user: str = "", header: bool = Tr
 def render_review_page(user: str, tier: int = 0) -> None:
     apply_widget_fix()
     st.markdown("## 🗂️ " + TN("n_fc_page"))
+    try:
+        from src.ui.help_assistant import render_help_hint  # type: ignore[import-not-found]
+        render_help_hint("revision")
+    except Exception:
+        pass
     if tier < 1:
         st.info("🔒 " + TN("n_fc_locked"))
         return
