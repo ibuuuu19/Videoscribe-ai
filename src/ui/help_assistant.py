@@ -49,6 +49,11 @@ def _go(page: str, frm: str = ""):
 def render_help_page(user: str, tier: int = 0) -> None:
     apply_widget_fix()
     S = st.session_state
+    # Mobile : la barre de saisie (fixe en bas) passait sous la barre de navigation → on la remonte au-dessus
+    st.markdown("""<style>@media (max-width:768px){
+      html body .stApp [data-testid="stBottom"] { padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important; background:transparent !important; z-index:999990 !important; }
+      html body .stApp [data-testid="stBottom"] > div { background:transparent !important; }
+    }</style>""", unsafe_allow_html=True)
     st.markdown("## 💡 " + TN("n_hp_title"))
     st.caption(TN("n_hp_sub"))
     hist = S.setdefault("hp_hist", [])
