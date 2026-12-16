@@ -12,7 +12,13 @@ import streamlit.components.v1 as components
 _S = 'html body .stApp section[data-testid="stSidebar"][data-collapsed="true"]'
 
 
-def inject(accent: str = "#2E6DB4", ink: str = "#0F1A2E") -> None:
+def inject(accent: str = "#2E6DB4", ink: str = "#0F1A2E", unread: int = 0) -> None:
+    badge = ""
+    if unread > 0:   # pastille du nombre de notifications, à côté de l'icône cloche (le libellé « (n) » est masqué dans le rail)
+        txt = "9+" if unread > 9 else str(int(unread))
+        badge = (f'{_S} .st-key-nav_notifs .stButton > button::after {{ content:"{txt}"; position:absolute; top:-5px; right:-5px; min-width:20px; height:20px; padding:0 5px; '
+                 f'box-sizing:border-box; border-radius:999px; background:#EF4444; color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; '
+                 f'border:2px solid #0A1019; box-shadow:0 2px 8px rgba(239,68,68,.45); pointer-events:none; }}')
     css = f"""<style>
 @media (min-width: 900px) {{
 {_S} {{ width:76px !important; min-width:76px !important; max-width:76px !important; transform:none !important; margin-left:0 !important; visibility:visible !important; }}
@@ -57,6 +63,7 @@ html body .stApp [data-testid="stExpandSidebarButton"], html body .stApp [data-t
 html body .stApp:has(section[data-testid="stSidebar"][data-collapsed="true"]) header[data-testid="stHeader"] {{ z-index:1000003 !important; }}
 html body .stApp [data-testid="stExpandSidebarButton"] {{ width:44px !important; height:44px !important; border-radius:14px !important; left:16px !important; top:10px !important; }}
 {_S} [data-testid="stSidebarContent"] {{ padding-top:3.6rem !important; }}
+{badge}
 }}
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
