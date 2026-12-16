@@ -15,7 +15,7 @@ from src import docstore  # type: ignore[import-not-found]
 CATS = ("reminder", "social", "referral", "system")
 TONES = ("pop", "chime", "soft")
 DEFAULTS = {
-    "banner": True, "sound": True, "title": True, "tone": "pop", "volume": 60,
+    "banner": True, "sound": True, "title": True, "browser": False, "tone": "pop", "volume": 60,
     "cats": {c: True for c in CATS},
     "quiet": {"on": False, "start": "22:00", "end": "07:00"},
 }
