@@ -157,6 +157,12 @@ def render_notifs(user):
         f'<div class="nf-stat" style="animation-delay:{i*70}ms"><span class="i">{_svg(n, 20)}</span><div><small>{_h.escape(l)}</small><b>{v}</b></div></div>'
         for i, (n, l, v) in enumerate(stats)) + '</div>', unsafe_allow_html=True)
 
+    try:
+        from src.ui.notif_center import render_notif_settings
+        render_notif_settings(user)
+    except Exception:
+        pass
+
     with st.container(key="nf_bar"):
         c1, c2 = st.columns([3, 2])
         with c1:

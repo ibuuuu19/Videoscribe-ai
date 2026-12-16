@@ -138,7 +138,7 @@ def toggle_like(user: str, post_id: str) -> bool:
         p["likes"].append(user)
         on = True
         if p["author"] != user:
-            _notify(p["author"], "❤️", f"{user} a aimé ton résumé « {p['title'][:40]} »")
+            _notify(p["author"], "star", f"{user} a aimé ton résumé « {p['title'][:40]} »")
     docstore.put("posts", post_id, p)
     return on
 
@@ -160,7 +160,7 @@ def add_comment(user: str, post_id: str, text: str) -> tuple[bool, str]:
     p["comments"].append({"id": uuid.uuid4().hex[:8], "user": user, "text": text, "ts": _now()})
     docstore.put("posts", post_id, p)
     if p["author"] != user:
-        _notify(p["author"], "💬", f"{user} a commenté « {p['title'][:40]} »")
+        _notify(p["author"], "mail", f"{user} a commenté « {p['title'][:40]} »")
     return True, "ok"
 
 
@@ -249,7 +249,7 @@ def send_request(user: str, other: str) -> str:
     b["incoming"].append(user)
     _put_fr(user, a)
     _put_fr(other, b)
-    _notify(other, "👋", f"{user} t'a envoyé une demande d'ami")
+    _notify(other, "user", f"{user} t'a envoyé une demande d'ami")
     return "sent"
 
 
@@ -264,7 +264,7 @@ def accept(user: str, other: str) -> bool:
         if y not in d["friends"]:
             d["friends"].append(y)
         _put_fr(x, d)
-    _notify(other, "🤝", f"{user} a accepté ta demande d'ami")
+    _notify(other, "check", f"{user} a accepté ta demande d'ami")
     return True
 
 

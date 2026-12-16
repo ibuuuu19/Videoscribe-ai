@@ -678,7 +678,11 @@ if not is_guest and not st.session_state.get("_reminders_done"):
     except Exception as _e:
         print(f"[reminders] ignoré ({type(_e).__name__}: {_e})", flush=True)
 from src.ui.sidebar_rail import inject as _inject_rail
-_inject_rail(st.session_state.get("cfg_accent", "#2E6DB4"))
+try:
+    _rail_n = int(unread_count(user)) if (not is_guest and user) else 0
+except Exception:
+    _rail_n = 0
+_inject_rail(st.session_state.get("cfg_accent", "#2E6DB4"), unread=_rail_n)
 
 with st.sidebar:
     st.markdown(f'<div class="qbrand">{logo_html(34)}<span style="margin-left:8px;"><b>VideoScribe</b> AI</span></div>', unsafe_allow_html=True)
@@ -855,7 +859,15 @@ if st.session_state.user is not None and "notif_cursor_init" not in st.session_s
     st.session_state.notif_cursor_init = True
     _latest = get_notifications(st.session_state.user)
     st.session_state.last_notif_id = _latest[0]["id"] if _latest else 0
-notif_feedback()
+if st.session_state.user is not None and not is_guest:
+    try:
+        from src.ui.notif_center import render_notif_center
+        render_notif_center(st.session_state.user)       # bannière + son + titre de l'onglet + sondage (remplace les toasts)
+    except Exception as _e:
+        print(f"[notif_center] ignoré ({type(_e).__name__}: {_e})", flush=True)
+        notif_feedback()
+else:
+    notif_feedback()
 perf.mark('notifs+icons')
 
 def _R(name, fn, *a, **k):
