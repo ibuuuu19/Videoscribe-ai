@@ -69,7 +69,19 @@ _ENGINE = r"""
    if(!P.__vsBase){ P.__vsBase = D.title.replace(/^\(\d+\+?\)\s*/, ''); }
    D.title = (on && n>0 ? '('+(n>9?'9+':n)+') ' : '') + P.__vsBase;
   }
-  P.__vsNf = {play:play, banner:banner, title:title};
+  function os(items, silent, force){
+   try{
+    var N = P.Notification; if(!N || N.permission!=='granted') return;
+    if(!force && !D.hidden) return;          // onglet visible : la bannière suffit
+    var ic = D.querySelector('link[rel~="icon"]');
+    items.forEach(function(it){
+     var n = new N(it.title, {body: it.text, tag: 'vs-nf-'+(it.id||Math.random()), silent: !!silent, icon: ic ? ic.href : undefined});
+     n.onclick = function(){ try{ P.focus(); }catch(e){} go(); n.close(); };
+     setTimeout(function(){ try{ n.close(); }catch(e){} }, 12000);
+    });
+   }catch(e){}
+  }
+  P.__vsNf = {play:play, banner:banner, title:title, os:os};
  }
 })();
 """
@@ -83,8 +95,8 @@ def _js(payload: dict) -> None:
     code = ("<script>" + _ENGINE + "(function(){var P=window.parent;var a=" + json.dumps(payload, ensure_ascii=False) + ";"
             "try{ if(a.acc) P.document.documentElement.style.setProperty('--vs-acc',a.acc);"
             "P.__vsNf.title(a.unread,a.title);"
-            "if(a.items&&a.items.length){ if(a.banner) P.__vsNf.banner(a.items,a.more); if(a.sound) P.__vsNf.play(a.tone,a.volume); }"
-            "if(a.test){ P.__vsNf.play(a.tone,a.volume); P.__vsNf.banner([{title:a.testTitle,text:a.testText}],''); }"
+            "if(a.items&&a.items.length){ if(a.banner) P.__vsNf.banner(a.items,a.more); if(a.sound) P.__vsNf.play(a.tone,a.volume); if(a.browser) P.__vsNf.os(a.items,!a.sound,false); }"
+            "if(a.test){ P.__vsNf.play(a.tone,a.volume); P.__vsNf.banner([{title:a.testTitle,text:a.testText}],''); if(a.browser) P.__vsNf.os([{title:a.testTitle,text:a.testText}],!a.sound,true); }"
             "}catch(e){}})();</script>")
     components.html(code, height=0, width=0)
 
@@ -131,9 +143,9 @@ def render_notif_center(user: str, unread: int | None = None, notifs: list | Non
     if len(alerts) > 3:
         more = TN("n_nt_more", n=len(alerts) - 3)
     _js({
-        "unread": int(unread), "title": bool(prefs["title"]), "banner": bool(prefs["banner"]), "sound": bool(prefs["sound"]),
+        "unread": int(unread), "title": bool(prefs["title"]), "banner": bool(prefs["banner"]), "sound": bool(prefs["sound"]), "browser": bool(prefs["browser"]),
         "tone": prefs["tone"], "volume": prefs["volume"], "acc": S.get("cfg_accent", "#2E6DB4"), "more": more,
-        "items": [{"title": TN("n_nt_new"), "text": _plain(n.get("text", ""))} for n in shown],
+        "items": [{"id": n["id"], "title": TN("n_nt_new"), "text": _plain(n.get("text", ""))} for n in shown],
     })
     _poll(user)
 
@@ -143,10 +155,11 @@ def render_notif_settings(user: str) -> None:
     prefs = npf.get_prefs(user)
     with st.expander("⚙️ " + TN("n_nt_settings")):
         with st.form("nt_form"):
-            c1, c2, c3 = st.columns(3)
+            c1, c2, c3, c4 = st.columns(4)
             banner = c1.toggle(TN("n_nt_banner"), value=prefs["banner"], key="nt_banner")
             sound = c2.toggle(TN("n_nt_sound"), value=prefs["sound"], key="nt_sound")
             tt = c3.toggle(TN("n_nt_title"), value=prefs["title"], key="nt_title")
+            browser = c4.toggle(TN("n_nt_browser"), value=prefs["browser"], key="nt_browser")
             d1, d2 = st.columns(2)
             tone = d1.selectbox(TN("n_nt_tone"), list(npf.TONES), index=list(npf.TONES).index(prefs["tone"]), key="nt_tone",
                                 format_func=lambda t: TN(f"n_nt_tone_{t}"))
@@ -164,12 +177,33 @@ def render_notif_settings(user: str) -> None:
             test = s2.form_submit_button(TN("n_nt_test"), use_container_width=True)
         if save or test:
             ok = all(re.fullmatch(r"\d{1,2}:\d{2}", x or "") for x in (qs, qe))
-            new = {"banner": banner, "sound": sound, "title": tt, "tone": tone, "volume": int(vol), "cats": cats,
+            new = {"banner": banner, "sound": sound, "title": tt, "browser": browser, "tone": tone, "volume": int(vol), "cats": cats,
                    "quiet": {"on": bool(qon), "start": qs if ok else q["start"], "end": qe if ok else q["end"]}}
             if save:
                 npf.set_prefs(user, new)
                 st.success(TN("n_nt_saved") if ok else TN("n_nt_saved_time"))
             if test:
-                _js({"unread": 0, "title": False, "tone": tone, "volume": int(vol), "acc": st.session_state.get("cfg_accent", "#2E6DB4"),
+                _js({"unread": 0, "title": False, "browser": browser, "sound": sound, "tone": tone, "volume": int(vol), "acc": st.session_state.get("cfg_accent", "#2E6DB4"),
                      "test": True, "testTitle": TN("n_nt_new"), "testText": TN("n_nt_test_text")})
-        st.caption(TN("n_nt_sound_hint"))
+        _perm_button()
+        st.caption(TN("n_nt_sound_hint") + " " + TN("n_nt_browser_hint"))
+
+
+def _perm_button() -> None:
+    """Bouton d'autorisation des notifications du navigateur. Le clic a lieu DANS la page : c'est ce qui permet d'afficher la demande."""
+    lab = {k: TN(k) for k in ("n_nt_perm_btn", "n_nt_perm_granted", "n_nt_perm_denied", "n_nt_perm_unsupported", "n_nt_perm_default")}
+    acc = st.session_state.get("cfg_accent", "#2E6DB4")
+    components.html(f"""<style>body{{margin:0;font-family:system-ui,sans-serif}}
+      button{{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;color:#fff;background:{acc}}}
+      button[disabled]{{opacity:.55;cursor:default}} span{{margin-left:12px;font-size:.85rem;color:#64748B;font-weight:600}}</style>
+      <button id="b">{html.escape(lab['n_nt_perm_btn'])}</button><span id="s"></span>
+      <script>
+      var L={json.dumps(lab, ensure_ascii=False)}, P=window.parent, b=document.getElementById('b'), s=document.getElementById('s');
+      function show(){{ var N=P.Notification;
+        if(!N){{ b.disabled=true; s.textContent=L.n_nt_perm_unsupported; return; }}
+        if(N.permission==='granted'){{ b.disabled=true; s.textContent='✓ '+L.n_nt_perm_granted; }}
+        else if(N.permission==='denied'){{ b.disabled=true; s.textContent=L.n_nt_perm_denied; }}
+        else {{ b.disabled=false; s.textContent=L.n_nt_perm_default; }} }}
+      b.onclick=function(){{ try{{ var r=P.Notification.requestPermission(function(){{ show(); }}); if(r&&r.then) r.then(show); }}catch(e){{}} }};
+      show();
+      </script>""", height=54)
