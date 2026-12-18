@@ -247,6 +247,12 @@ html body .stApp .vsa-brand{{display:flex;align-items:center;gap:12px;font-famil
 html body .stApp .vsa-brand i{{font-style:normal;background:linear-gradient(92deg,#60A5FA,#34D399);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
 html body .stApp .vsa-h2{{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1.08;font-size:clamp(1.8rem,2.7vw,2.5rem);color:#F8FAFC !important;margin:0 0 1rem;}}
 html body .stApp .vsa-h2 em{{font-style:normal;background:linear-gradient(92deg,#60A5FA,#34D399 55%,#FBBF24);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
+/* Carte sombre : en mode clair, les règles globales (h2, span…) rendaient certains textes foncés → on force le clair avec une spécificité plus forte */
+html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-brand,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-brand span,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left h2.vsa-h2,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-feat b,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-qa b{{color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;}}
+html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-brand i,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-h2 em{{-webkit-text-fill-color:transparent !important;}}
+html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-lead,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-quote{{color:rgba(226,232,240,.85) !important;-webkit-text-fill-color:rgba(226,232,240,.85) !important;}}
+html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-feat small,html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-qa small{{color:rgba(148,163,184,.95) !important;-webkit-text-fill-color:rgba(148,163,184,.95) !important;}}
+html body .stApp [data-testid="stMarkdownContainer"] .vsa-left .vsa-pills span{{color:#F1F5F9 !important;-webkit-text-fill-color:#F1F5F9 !important;}}
 html body .stApp .vsa-lead{{color:rgba(226,232,240,.80) !important;font-size:1rem;line-height:1.75;margin:0 0 1.6rem;max-width:520px;}}
 html body .stApp .vsa-feats{{display:grid;gap:.65rem;}}
 html body .stApp .vsa-feat{{display:flex;align-items:center;gap:12px;padding:.7rem .9rem;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(8px);}}
