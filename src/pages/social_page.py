@@ -38,17 +38,42 @@ _SVG = {
     "globe": '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
 }
 
+_SORT_LABELS = {
+    "recent": "🕐 Récents",
+    "popular": "🔥 Populaires",
+    "friends": "👥 Amis",
+}
+
+
+def _fmt_sort(s: str) -> str:
+    return _SORT_LABELS.get(s, s)
+
+
+def _fmt_tag(t: str) -> str:
+    return f"#{t}" if t else "🏷️ Tous les tags"
+
 
 def _ic(name: str) -> str:
     """Retourne le SVG inline."""
     return _SVG.get(name, "")
 
 
-# ───────────── CSS GLOBAL (style X) ─────────────
+# ───────────── CSS GLOBAL (style X, forcé !important) ─────────────
 _CSS = """
 <style>
-    .stApp { background-color: #000000; }
-    .stMarkdown, .stTextInput, .stSelectbox, .stCaption { color: #e7e9ea; }
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #000000 !important;
+        color: #e7e9ea !important;
+    }
+    [data-testid="stSidebar"] { background-color: #000000 !important; }
+    .stMarkdown, .stText, .stCaption, p, span, label, div {
+        color: #e7e9ea;
+    }
+    .stTextInput input, .stSelectbox > div > div {
+        background-color: #16181c !important;
+        color: #e7e9ea !important;
+        border-color: #2f3336 !important;
+    }
     hr { border-color: #2f3336 !important; }
     .x-avatar {
         width: 40px; height: 40px; background: #2f3336; border-radius: 50%;
@@ -67,17 +92,25 @@ _CSS = """
     .x-text { color: #e7e9ea; font-size: 14px; line-height: 1.5; margin-bottom: 2px; }
     .x-tag { color: #1d9bf0; font-size: 14px; }
     .x-sep { border-color: #2f3336; margin: 8px 0; }
-    .x-action-btn button {
-        background: transparent !important; border: none !important;
-        color: #71767b !important; padding: 4px !important;
-        min-height: 0 !important;
-    }
-    .x-action-btn button:hover { color: #1d9bf0 !important; }
-    .x-like-btn button:hover { color: #f91880 !important; }
-    .x-save-btn button:hover { color: #1d9bf0 !important; }
-    .x-danger-btn button:hover { color: #f4212e !important; }
     .x-inline-icon { display: inline-flex; vertical-align: middle; color: #71767b; }
     .x-inline-icon svg { margin-right: 4px; }
+
+    /* Boutons d'action style X (sans SVG dans le libellé) */
+    .x-action-row button {
+        background: transparent !important;
+        border: none !important;
+        color: #71767b !important;
+        padding: 4px 8px !important;
+        min-height: 32px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        border-radius: 999px !important;
+    }
+    .x-action-row button:hover {
+        background: rgba(29, 155, 240, 0.10) !important;
+        color: #1d9bf0 !important;
+    }
+    .x-action-row button:focus { box-shadow: none !important; }
 </style>
 """
 
@@ -108,9 +141,14 @@ def render_share_button(record: dict, tier: int, user: str, key: str = "") -> No
     vid = record.get("video_id", "x")
     k = f"shr_{key or vid}"
     if so.is_shared(user, vid):
-        st.caption(f"{_ic('globe')} " + TN("n_so_is_shared"))
+        # st.caption n'interprète pas le HTML → on utilise st.markdown
+        st.markdown(
+            f"<div class='x-inline-icon'>{_ic('globe')} {TN('n_so_is_shared')}</div>",
+            unsafe_allow_html=True,
+        )
         return
-    if st.button(f"{_ic('globe')} " + TN("n_so_share"), key=k, use_container_width=True):
+    # st.button n'interprète pas le HTML/SVG → libellé emoji simple
+    if st.button("🌍 " + TN("n_so_share"), key=k, use_container_width=True):
         ok, code = so.share_post(user, tier, record)
         (st.success if ok else st.warning)(_share_msg(code))
         if ok:
@@ -132,7 +170,6 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
             )
 
         with col_content:
-            # En-tête : Auteur · Date
             st.markdown(
                 f"<div class='x-header'>"
                 f"<span class='x-author'>{p['author']}</span>"
@@ -140,21 +177,16 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                 f"</div>",
                 unsafe_allow_html=True
             )
-
-            # Titre
             st.markdown(
                 f"<div class='x-title'>{p['title'] or p['video_id']}</div>",
                 unsafe_allow_html=True
             )
-
-            # Tags
             if p.get("tags"):
                 tags_html = " ".join(
                     f"<span class='x-tag'>#{t}</span>" for t in p["tags"]
                 )
                 st.markdown(f"<div style='margin-bottom:8px;'>{tags_html}</div>", unsafe_allow_html=True)
 
-            # Notes (3 premières)
             for n in p["notes"][:3]:
                 st.markdown(f"<div class='x-text'>• {n}</div>", unsafe_allow_html=True)
             if len(p["notes"]) > 3:
@@ -163,61 +195,58 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                         st.markdown(f"<div class='x-text'>• {n}</div>", unsafe_allow_html=True)
 
             # ─── Barre d'actions style X ───
-            st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+            # ⚠️ st.button n'interprète pas le HTML/SVG → on utilise des emojis simples
+            # dans les libellés, et on stylise via CSS .x-action-row
+            st.markdown("<div class='x-action-row'>", unsafe_allow_html=True)
             a1, a2, a3, a4 = st.columns([1, 1, 1, 1])
 
-            # 1. Commenter
             with a1:
-                if st.button(f"{_ic('comment')} {len(p['comments'])}", key=f"cm_{k}",
+                if st.button(f"💬 {len(p['comments'])}", key=f"cm_{k}",
                              help="Commenter", use_container_width=True):
                     st.session_state[f"show_cm_{k}"] = not st.session_state.get(f"show_cm_{k}", False)
                     st.rerun()
 
-            # 2. Like
             liked = user in p["likes"]
-            heart = _ic("heart_fill") if liked else _ic("heart")
+            heart = "❤️" if liked else "🤍"
             with a2:
                 if st.button(f"{heart} {len(p['likes'])}", key=f"lk_{k}",
                              help="J'aime", use_container_width=True):
                     so.toggle_like(user, pid)
                     st.rerun()
 
-            # 3. Enregistrer
             with a3:
                 if p["author"] != user:
-                    if st.button(f"{_ic('bookmark')}", key=f"sv_{k}",
+                    if st.button("🔖", key=f"sv_{k}",
                                  help="Enregistrer", use_container_width=True):
                         st.toast(TN("n_so_saved") if _save_to_history(user, p) else TN("n_so_save_fail"))
 
-            # 4. Actions : ajouter / signaler / supprimer
             with a4:
                 if p["author"] != user:
                     rel = so.relation(user, p["author"])
                     if rel == "none":
-                        if st.button(f"{_ic('plus')}", key=f"ad_{k}",
+                        if st.button("➕", key=f"ad_{k}",
                                      help="Ajouter ami", use_container_width=True):
                             so.send_request(user, p["author"])
                             st.toast(TN("n_so_req_sent"))
                             st.rerun()
                     elif rel == "friend":
-                        st.caption(f"{_ic('friend')}")
+                        st.markdown(f"<div class='x-inline-icon'>{_ic('friend')}</div>", unsafe_allow_html=True)
                     elif rel in ("outgoing", "incoming"):
-                        st.caption(f"{_ic('hourglass')}")
-                    if st.button(f"{_ic('flag')}", key=f"rp_{k}",
+                        st.markdown(f"<div class='x-inline-icon'>{_ic('hourglass')}</div>", unsafe_allow_html=True)
+                    if st.button("🚩", key=f"rp_{k}",
                                  help="Signaler", use_container_width=True):
                         so.report(user, pid)
                         st.toast(TN("n_so_reported"))
                 else:
-                    if st.button(f"{_ic('trash')}", key=f"rm_{k}",
+                    if st.button("🗑️", key=f"rm_{k}",
                                  help="Supprimer", use_container_width=True):
                         so.unshare(user, pid)
                         st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
 
-            # ─── Fil de commentaires (style X) ───
             show_cm = st.session_state.get(f"show_cm_{k}", False)
             if show_cm or p["comments"]:
                 st.markdown("<hr class='x-sep'>", unsafe_allow_html=True)
-
                 for cm in p["comments"][-20:]:
                     c_av, c_txt = st.columns([1, 11])
                     with c_av:
@@ -235,11 +264,10 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                             unsafe_allow_html=True
                         )
                         if cm["user"] == user or p["author"] == user:
-                            if st.button(f"{_ic('x')}", key=f"dc_{k}_{cm['id']}", help="Supprimer"):
+                            if st.button("✕", key=f"dc_{k}_{cm['id']}", help="Supprimer"):
                                 so.delete_comment(user, pid, cm["id"])
                                 st.rerun()
 
-                # Formulaire de commentaire
                 with st.form(f"cf_{k}", clear_on_submit=True):
                     col_c_in, col_c_btn = st.columns([11, 1])
                     with col_c_in:
@@ -251,7 +279,7 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                             placeholder="Postez votre réponse..."
                         )
                     with col_c_btn:
-                        submitted = st.form_submit_button(f"{_ic('send')}")
+                        submitted = st.form_submit_button("➤")
                     if submitted and txt.strip():
                         ok, code = so.add_comment(user, pid, txt)
                         if ok:
@@ -278,12 +306,8 @@ def _tab_feed(user: str) -> None:
             options=["recent", "popular", "friends"],
             key="so_sort",
             label_visibility="collapsed",
-            format_func=lambda s: {
-                "recent": "🕐 Récents",
-                "popular": "🔥 Populaires",
-                "friends": "👥 Amis",
-            }.get(s, s),
-        )  # type: ignore[call-overload]
+            format_func=_fmt_sort,
+        )
     with c3:
         tags = so.top_tags()
         tag = st.selectbox(
@@ -291,8 +315,8 @@ def _tab_feed(user: str) -> None:
             options=[""] + tags,
             key="so_tag",
             label_visibility="collapsed",
-            format_func=lambda t: f"#{t}" if t else "🏷️ Tous les tags",
-        )  # type: ignore[call-overload]
+            format_func=_fmt_tag,
+        )
 
     authors = so.friends_of(user) if sort == "friends" else None
     posts = so.feed(q, tag, "popular" if sort == "popular" else "recent", authors)
@@ -306,6 +330,7 @@ def _tab_feed(user: str) -> None:
         for p in posts:
             _post_card(p, user, "f")
 
+
 def _tab_friends(user: str) -> None:
     req = so.requests_of(user)
     if req["incoming"]:
@@ -313,10 +338,10 @@ def _tab_friends(user: str) -> None:
         for u in req["incoming"]:
             a, b, c = st.columns([4, 1, 1])
             a.markdown(f"{_ic('user')} **{u}**", unsafe_allow_html=True)
-            if b.button(f"{_ic('check')}", key=f"ac_{u}", help=TN("n_so_accept")):
+            if b.button("✓", key=f"ac_{u}", help=TN("n_so_accept")):
                 so.accept(user, u)
                 st.rerun()
-            if c.button(f"{_ic('x')}", key=f"dn_{u}", help=TN("n_so_decline")):
+            if c.button("✕", key=f"dn_{u}", help=TN("n_so_decline")):
                 so.decline(user, u)
                 st.rerun()
     st.markdown("#### " + TN("n_so_find"))
@@ -327,7 +352,7 @@ def _tab_friends(user: str) -> None:
         a.markdown(f"{_ic('user')} **{u}**", unsafe_allow_html=True)
         rel = so.relation(user, u)
         if rel == "none":
-            if b.button(f"{_ic('plus')} " + TN("n_so_add"), key=f"fa_{u}", use_container_width=True):
+            if b.button("➕ " + TN("n_so_add"), key=f"fa_{u}", use_container_width=True):
                 so.send_request(user, u)
                 st.rerun()
         else:
@@ -348,7 +373,7 @@ def _tab_friends(user: str) -> None:
             f"{_ic('friend')} **{u}** · {TN('n_so_posts_n', n=len(so.my_posts(u)))}",
             unsafe_allow_html=True
         )
-        if b.button(f"{_ic('x')}", key=f"rf_{u}", help=TN("n_so_remove")):
+        if b.button("✕", key=f"rf_{u}", help=TN("n_so_remove")):
             so.remove_friend(user, u)
             st.rerun()
     if req["outgoing"]:
@@ -410,9 +435,9 @@ def render_social_admin() -> None:
             )
             st.caption(" | ".join(p["notes"][:2])[:200])
             a, b = st.columns(2)
-            if a.button(f"{_ic('check')} " + TN("n_so_admin_keep"), key=f"ak_{p['id']}", use_container_width=True):
+            if a.button("✓ " + TN("n_so_admin_keep"), key=f"ak_{p['id']}", use_container_width=True):
                 so.restore(p["id"])
                 st.rerun()
-            if b.button(f"{_ic('trash')} " + TN("n_so_admin_del"), key=f"ad_{p['id']}", use_container_width=True):
+            if b.button("🗑️ " + TN("n_so_admin_del"), key=f"ad_{p['id']}", use_container_width=True):
                 so.unshare("", p["id"], admin=True)
                 st.rerun()
