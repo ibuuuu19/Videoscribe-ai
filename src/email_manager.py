@@ -17,7 +17,7 @@ def _get_secret(key, default=""):
 SMTP_HOST = _get_secret("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(_get_secret("SMTP_PORT", "587"))
 SMTP_USER = (_get_secret("SMTP_USER") or _get_secret("EMAIL_USER")
-             or _get_secret("GMAIL_USER") or "mbtech19.sn@gmail.com")
+             or _get_secret("GMAIL_USER") or "mbtech19.sn@gmail.com" or "ibrahimambodj2022@gmail.com")
 SMTP_PASS = (_get_secret("SMTP_PASS") or _get_secret("EMAIL_PASS")
              or _get_secret("GMAIL_APP_PASSWORD") or "")
 
