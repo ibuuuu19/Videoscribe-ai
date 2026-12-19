@@ -77,6 +77,7 @@ _CSS = """
 .st-key-so_wrap [class*="st-key-rp_"] button:hover, .st-key-so_wrap [class*="st-key-rm_"] button:hover { background: rgba(244,33,46,.12) !important; color:#F4212E !important; }
 .st-key-so_wrap [class*="st-key-pa_"] [data-testid="stElementContainer"] { width:auto !important; flex:0 0 auto !important; }
 .st-key-so_wrap .st-key-pa_spacer { flex:1 1 auto !important; }
+.st-key-so_wrap [class*="st-key-pa_"], .st-key-so_wrap [class*="st-key-pa_"][data-testid="stHorizontalBlock"] { display:flex !important; flex-direction: row !important; flex-wrap: nowrap !important; }
 @media (max-width: 768px) {
   .st-key-so_wrap [class*="st-key-pc_"] > [data-testid="stElementContainer"]:not(:first-child),
   .st-key-so_wrap [class*="st-key-pc_"] > [data-testid="stExpander"],
