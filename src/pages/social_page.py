@@ -24,6 +24,7 @@ _E = html.escape
 _ST = {  # petits pictogrammes de statut (HTML, hors boutons)
     "friend": '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     "wait": '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "eye": '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
     "globe": '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
 }
 
@@ -42,7 +43,20 @@ _CSS = """
 .vsx-av { position: absolute; left: 0; top: 2px; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display:flex; align-items:center; justify-content:center;
   background: linear-gradient(135deg,#2E6DB4,#34D399); color:#fff; font-weight:800; font-size:.95rem; }
 .vsx-av img { width:100%; height:100%; object-fit:cover; }
-.vsx-meta { font-size:.92rem; line-height:1.25; }
+.vsx-meta { font-size:.92rem; line-height:1.25; color: var(--vsx-ink); display:flex; align-items:center; gap:2px; flex-wrap:wrap; }
+.vsx-title, .vsx-note, .vsx-meta b, .vsx-cm .t, .vsx-cm .t b { color: var(--vsx-ink) !important; -webkit-text-fill-color: var(--vsx-ink) !important; opacity:1 !important; }
+.vsx-note, .vsx-title { filter:none !important; }
+.vsx-plan { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:.68rem; font-weight:800; letter-spacing:.02em; color:#fff; line-height:1.5; }
+.vsx-plan.t1 { background:#3B82F6; } .vsx-plan.t2 { background:#8B5CF6; } .vsx-plan.t3 { background:linear-gradient(135deg,#F59E0B,#EF4444); }
+.vsx-views { display:inline-flex; align-items:center; gap:5px; font-size:.82rem; opacity:.65; margin-left:auto; padding-right:.2rem; color:var(--vsx-ink); }
+.st-key-so_wrap [class*="st-key-fw_"] { position:absolute; right:.3rem; top:.75rem; width:auto !important; z-index:2; }
+.st-key-so_wrap [class*="st-key-fw_"] button { border-radius:999px !important; padding:.1rem .85rem !important; min-height:1.9rem !important; font-weight:700; border:1px solid var(--vsx-ink) !important; background: var(--vsx-ink) !important; }
+.st-key-so_wrap [class*="st-key-fw_"] button p, .st-key-so_wrap [class*="st-key-fw_"] button span { color: var(--vsx-bg) !important; font-size:.85rem; }
+.st-key-so_wrap [class*="st-key-fw_"].is-done button { background:transparent !important; border-color:rgba(128,128,128,.5) !important; }
+.st-key-so_wrap [class*="st-key-fw_"].is-done button p { color: var(--vsx-ink) !important; }
+.st-key-so_wrap [class*="st-key-pc_"] { position: relative; }
+.st-key-so_wrap [class*="st-key-pa_"] > [class*="st-key-vw_"] { margin-left:auto !important; }
+.st-key-so_wrap [class*="st-key-pa_"] { justify-content: flex-start !important; }
 .vsx-meta b { font-weight:800; }
 .vsx-meta span { opacity:.6; font-weight:400; margin-left:6px; font-size:.85rem; }
 .vsx-title { font-weight:700; font-size:1rem; margin:3px 0 2px; line-height:1.35; }
@@ -107,6 +121,21 @@ def _avatar_src(name: str) -> str:
         return v if isinstance(v, str) and v.startswith("data:image") else ""
     except Exception:
         return ""
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _tier_of(name: str) -> int:
+    try:
+        from src.ui.fast import get_tier  # type: ignore[import-not-found]
+        return int(get_tier(name) or 0)
+    except Exception:
+        return 0
+
+
+def _plan_badge(name: str) -> str:
+    t = _tier_of(name)
+    lab = {1: "Basic", 2: "Premium", 3: "Premium+"}.get(t)
+    return f'<span class="vsx-plan t{t}">{lab}</span>' if lab else ""
 
 
 def _avatar(name: str, cls: str = "vsx-av") -> str:
@@ -176,13 +205,29 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
     mine = p["author"] == user
     liked = user in p["likes"]
     tags = so.post_tags(p)
+    if ctx == "f":
+        try:
+            so.add_view(user, pid)
+        except Exception:
+            pass
     with st.container(key=f"pc_{k}"):
         head = (f'<div class="vsx-head">{_avatar(p["author"])}'
-                f'<div class="vsx-meta"><b>{_E(p["author"])}</b><span>· {_E(_ago(p["created"]))}</span></div>'
+                f'<div class="vsx-meta"><b>{_E(p["author"])}</b>{_plan_badge(p["author"])}<span>· {_E(_ago(p["created"]))}</span></div>'
                 f'<div class="vsx-title">{_E(p["title"] or p["video_id"])}</div>'
                 + ('<div class="vsx-tags">' + "".join(f"<i>#{_E(t)}</i>" for t in tags) + "</div>" if tags else "")
                 + "</div>")
         st.markdown(head, unsafe_allow_html=True)
+        if not mine:
+            _rel = so.relation(user, p["author"])
+            if _rel in ("none", "incoming"):
+                with st.container(key=f"fw_{k}"):
+                    if st.button(TN("n_so_follow"), key=f"fwb_{k}", help=TN("n_so_add")):
+                        (so.accept if _rel == "incoming" and hasattr(so, "accept") else so.send_request)(user, p["author"])
+                        st.toast(TN("n_so_req_sent"))
+                        st.rerun()
+            elif _rel == "outgoing":
+                with st.container(key=f"fw_{k}"):
+                    st.button(TN("n_so_pending"), key=f"fwb_{k}", disabled=True)
         st.markdown("".join(f'<div class="vsx-note">{_E(n)}</div>' for n in p["notes"][:3]), unsafe_allow_html=True)
         if len(p["notes"]) > 3:
             with st.expander(TN("n_so_more", n=len(p["notes"]) - 3)):
@@ -202,16 +247,6 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
             if not mine:
                 if st.button(" ", key=f"sv_{k}", help=TN("n_so_save"), type="tertiary", icon=":material/bookmark_add:"):
                     st.toast(TN("n_so_saved") if _save_to_history(user, p) else TN("n_so_save_fail"))
-                rel = so.relation(user, p["author"])
-                if rel == "none":
-                    if st.button(" ", key=f"ad_{k}", help=TN("n_so_add"), type="tertiary", icon=":material/person_add:"):
-                        so.send_request(user, p["author"])
-                        st.toast(TN("n_so_req_sent"))
-                        st.rerun()
-                elif rel == "friend":
-                    st.markdown(f'<span class="vsx-status" title="{_E(TN("n_so_friend"), quote=True)}">{_ST["friend"]}</span>', unsafe_allow_html=True)
-                else:
-                    st.markdown(f'<span class="vsx-status" title="{_E(TN("n_so_pending"), quote=True)}">{_ST["wait"]}</span>', unsafe_allow_html=True)
                 with st.container(key=f"rp_{k}"):
                     if st.button(" ", key=f"rpb_{k}", help=TN("n_so_report"), type="tertiary", icon=":material/flag:"):
                         so.report(user, pid)
@@ -222,12 +257,16 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                         so.unshare(user, pid)
                         st.rerun()
 
+            with st.container(key=f"vw_{k}"):
+                st.markdown(f'<span class="vsx-views">{_ST["eye"]} {so.view_count(p)} <span style="opacity:.8">{_E(TN("n_so_views"))}</span></span>',
+                            unsafe_allow_html=True)
+
         # commentaires (repliés par défaut ; le compteur sur l'icône les ouvre)
         if st.session_state.get(show_key, False):
             for cm in p["comments"][-20:]:
                 r1, r2 = st.columns([12, 1], vertical_alignment="center")
                 r1.markdown(f'<div class="vsx-cm">{_avatar(cm["user"])}' +
-                            f'<div class="t"><b>{_E(cm["user"])}</b><span>· {_E(_ago(cm["ts"]))}</span><br>{_E(cm["text"])}</div></div>',
+                            f'<div class="t"><b>{_E(cm["user"])}</b>{_plan_badge(cm["user"])}<span>· {_E(_ago(cm["ts"]))}</span><br>{_E(cm["text"])}</div></div>',
                             unsafe_allow_html=True)
                 if cm["user"] == user or mine:
                     if r2.button(" ", key=f"dc_{k}_{cm['id']}", help=TN("n_so_unshare"), type="tertiary", icon=":material/close:"):
@@ -326,7 +365,9 @@ def _tab_mine(user: str, tier: int) -> None:
 
 def render_social(user: str, tier: int = 0) -> None:
     apply_widget_fix()
-    st.markdown(_CSS, unsafe_allow_html=True)
+    _dark = st.session_state.get("theme", "light") == "dark"
+    _vars = "--vsx-ink:#E7E9EA;--vsx-bg:#0F1419;" if _dark else "--vsx-ink:#0F1419;--vsx-bg:#FFFFFF;"
+    st.markdown(_CSS + f"<style>.st-key-so_wrap{{{_vars}}}</style>", unsafe_allow_html=True)
     with st.container(key="so_wrap"):
         st.markdown(f'<div class="vsx-page-title">{_E(TN("n_so_title"))}</div><div class="vsx-page-sub">{_E(TN("n_so_sub"))}</div>',
                     unsafe_allow_html=True)

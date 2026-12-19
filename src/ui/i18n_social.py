@@ -51,6 +51,8 @@ _ROWS = {
     "n_so_save": ("Enregistrer", "Save", "Guardar", "Speichern"),
     "n_so_saved": ("Ajouté à ton historique", "Added to your history", "Añadido a tu historial", "Zum Verlauf hinzugefügt"),
     "n_so_save_fail": ("Enregistrement impossible", "Couldn't save", "No se pudo guardar", "Speichern nicht möglich"),
+    "n_so_follow": ("Suivre", "Follow", "Seguir", "Folgen"),
+    "n_so_views": ("vues", "views", "vistas", "Aufrufe"),
     "n_so_add": ("Ajouter", "Add friend", "Añadir", "Hinzufügen"),
     "n_so_req_sent": ("Demande envoyée", "Request sent", "Solicitud enviada", "Anfrage gesendet"),
     "n_so_friend": ("Ami·e", "Friend", "Amigo/a", "Freund·in"),
