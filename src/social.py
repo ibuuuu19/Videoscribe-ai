@@ -151,6 +151,25 @@ def top_tags(n: int = 12) -> list:
     return [t for t, _ in sorted(cnt.items(), key=lambda kv: -kv[1])[:n]]
 
 
+def add_view(user: str, post_id: str) -> None:
+    """Compte une vue unique par utilisateur (hors auteur)."""
+    p = docstore.get("posts", post_id)
+    if not p or not user or p.get("author") == user:
+        return
+    v = p.setdefault("viewers", [])
+    if user in v:
+        return
+    v.append(user)
+    if len(v) > 5000:
+        del v[:len(v) - 5000]
+    p["views"] = int(p.get("views", 0)) + 1
+    docstore.put("posts", post_id, p)
+
+
+def view_count(p: dict) -> int:
+    return int(p.get("views", 0) or 0)
+
+
 def toggle_like(user: str, post_id: str) -> bool:
     """Renvoie True si le like est maintenant actif."""
     p = docstore.get("posts", post_id)
