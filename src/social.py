@@ -13,6 +13,7 @@ Stockage : src.docstore (collections « posts » et « friends »).
     from src.social import share_post, feed, toggle_like, add_comment, friends_of, send_request, ...
 """
 
+import re
 import uuid
 from datetime import datetime
 
@@ -23,6 +24,29 @@ COMMENTS_PER_DAY = 30
 REPORT_HIDE = 3
 MAX_COMMENT = 500
 MAX_NOTES = 40
+
+
+_TUPLE = re.compile(r"""^\(\s*['"](.+?)['"]\s*,\s*[-\d.eE]+\s*\)$""")
+
+
+def clean_tag(t) -> str:
+    """Un mot-clé propre. KeyBERT renvoie des couples (mot, score) : on garde le mot ; gère aussi leur forme texte « ('mot', 0.39) »."""
+    if isinstance(t, (tuple, list)) and t:
+        t = t[0]
+    t = str(t).strip()
+    m = _TUPLE.match(t)
+    if m:
+        t = m.group(1)
+    return t.strip().lower().lstrip("#")[:24]
+
+
+def post_tags(p: dict) -> list:
+    out = []
+    for t in p.get("tags", []):
+        c = clean_tag(t)
+        if c and c not in out:
+            out.append(c)
+    return out
 
 
 def _now() -> str:
@@ -71,7 +95,7 @@ def share_post(user: str, tier: int, record: dict, tags=None) -> tuple[bool, str
         return False, "limit"
     clean = []
     for t in (tags or list(record.get("keywords") or [])[:5]):
-        t = str(t).strip().lower().lstrip("#")[:24]
+        t = clean_tag(t)
         if t and t not in clean:
             clean.append(t)
     pid = uuid.uuid4().hex[:10]
@@ -105,9 +129,10 @@ def feed(query: str = "", tag: str = "", sort: str = "recent", authors=None, lim
             continue
         if authors is not None and p["author"] not in authors:
             continue
-        if tag and tag not in p["tags"]:
+        ptags = post_tags(p)
+        if tag and tag not in ptags:
             continue
-        if q and q not in (p["title"] + " " + " ".join(p["tags"]) + " " + p["author"]).lower():
+        if q and q not in (p["title"] + " " + " ".join(ptags) + " " + p["author"]).lower():
             continue
         res.append(p)
     if sort == "popular":
@@ -121,7 +146,7 @@ def top_tags(n: int = 12) -> list:
     cnt: dict = {}
     for p in _posts().values():
         if not p.get("hidden"):
-            for t in p["tags"]:
+            for t in post_tags(p):
                 cnt[t] = cnt.get(t, 0) + 1
     return [t for t, _ in sorted(cnt.items(), key=lambda kv: -kv[1])[:n]]
 

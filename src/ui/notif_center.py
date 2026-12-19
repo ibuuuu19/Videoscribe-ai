@@ -153,7 +153,7 @@ def render_notif_center(user: str, unread: int | None = None, notifs: list | Non
 # ───────────── réglages ─────────────
 def render_notif_settings(user: str) -> None:
     prefs = npf.get_prefs(user)
-    with st.expander("⚙️ " + TN("n_nt_settings")):
+    with st.expander(TN("n_nt_settings"), icon=":material/settings:"):
         with st.form("nt_form"):
             c1, c2, c3, c4 = st.columns(4)
             banner = c1.toggle(TN("n_nt_banner"), value=prefs["banner"], key="nt_banner")

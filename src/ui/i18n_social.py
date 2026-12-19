@@ -158,6 +158,8 @@ _ROWS = {
     "n_nt_perm_unsupported": ("Non pris en charge par ce navigateur", "Not supported by this browser", "No compatible con este navegador", "Von diesem Browser nicht unterstützt"),
     "n_nt_perm_default": ("Pas encore autorisées", "Not allowed yet", "Aún no permitidas", "Noch nicht erlaubt"),
     "n_nt_browser_hint": ("Les notifications du navigateur n'apparaissent que lorsque l'onglet est en arrière-plan, et il doit rester ouvert. Sur iPhone, elles ne fonctionnent que si l'appli est ajoutée à l'écran d'accueil.", "Browser notifications only appear when the tab is in the background, and it must stay open. On iPhone they only work if the app is added to the home screen.", "Las notificaciones del navegador solo aparecen con la pestaña en segundo plano, y debe seguir abierta. En iPhone solo funcionan si la app se añade a la pantalla de inicio.", "Browser-Benachrichtigungen erscheinen nur, wenn der Tab im Hintergrund ist, und er muss geöffnet bleiben. Auf dem iPhone funktionieren sie nur, wenn die App zum Home-Bildschirm hinzugefügt wurde."),
+    "n_so_now": ("à l'instant", "now", "ahora", "jetzt"),
+    "n_so_like": ("J'aime", "Like", "Me gusta", "Gefällt mir"),
 }
 
 EXTRA = {lang: {k: v[i] for k, v in _ROWS.items()} for i, lang in enumerate(("fr", "en", "es", "de"))}

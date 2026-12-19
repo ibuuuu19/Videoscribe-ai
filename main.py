@@ -32,10 +32,10 @@ def generate_video_notes(video_url, output_dir="output/summaries"):
     
     # 4. Initialiser le modèle (une seule fois)
     if not hasattr(generate_video_notes, "summarizer"):
-        generate_video_notes.summarizer = LLMSummarizer("qualite")
+        generate_video_notes.summarizer = LLMSummarizer("qualite")  # type: ignore[assignment]
     # 5. Générer les résumés
     print("🧠 Génération des résumés...\n")
-    notes = generate_video_notes.summarizer.summarize_video(chunks)
+    notes = generate_video_notes.summarizer.summarize_video(chunks) # type: ignore[union-attr]
     
     # 6. Formater et sauvegarder
     formatted_notes = format_notes(notes)
