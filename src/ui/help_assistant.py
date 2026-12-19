@@ -97,7 +97,7 @@ def render_help_hint(section: str) -> None:
     g = get_guide().get(section)
     if not g:
         return
-    with st.expander("💡 " + TN("n_hp_hint")):
+    with st.expander(TN("n_hp_hint"), icon=":material/help:"):
         if st.session_state.get("cfg_lang", "fr") == "fr":      # le guide est rédigé en français
             st.markdown(g["text"])
         st.button(TN("n_hp_ask"), key=f"hp_hint_{section}", on_click=_go, args=("aide", section))
