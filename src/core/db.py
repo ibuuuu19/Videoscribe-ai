@@ -16,6 +16,7 @@ Usage:
 """
 
 import time
+import threading
 import streamlit as st
 import psycopg
 from contextlib import contextmanager
@@ -28,9 +29,11 @@ from pathlib import Path
 
 _DB_STATE = {
     "last_failure_ts": 0.0,
-    "cooldown_sec": 20,      # 20s au lieu de 60s → récupération plus rapide
+    "cooldown_sec": 20,      # 20 s au 1er échec, puis 40 / 80 / 120 s si la panne dure (évite de geler l'app à chaque tentative)
     "last_error": None,
+    "fails": 0,
 }
+_CONNECT_LOCK = threading.Lock()   # une seule tentative de connexion à la fois ; les autres threads passent en mode dégradé
 
 
 def is_db_available():
@@ -43,12 +46,16 @@ def _mark_db_failure(err):
     """Marque la DB comme 'en panne' pour déclencher le cooldown."""
     _DB_STATE["last_failure_ts"] = time.time()
     _DB_STATE["last_error"] = str(err)
+    _DB_STATE["fails"] = _DB_STATE.get("fails", 0) + 1
+    _DB_STATE["cooldown_sec"] = min(120, 20 * (2 ** (_DB_STATE["fails"] - 1)))
 
 
 def _mark_db_success():
     """Réinitialise le circuit breaker après un succès."""
     _DB_STATE["last_failure_ts"] = 0.0
     _DB_STATE["last_error"] = None
+    _DB_STATE["fails"] = 0
+    _DB_STATE["cooldown_sec"] = 20
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -148,7 +155,7 @@ def get_connection():
             try:
                 conn = psycopg.connect(
                     url,
-                    connect_timeout=10,
+                    connect_timeout=5,
                     prepare_threshold=None,
                     # keep-alive TCP : évite que le pooler Supabase / le Wi-Fi coupe une connexion « silencieuse »
                     keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=3,
@@ -177,13 +184,24 @@ def db_cursor():
         return
 
     # ── Connexion : si elle échoue → mode dégradé (circuit breaker) ──
+    # Quand la base est déjà en panne, un seul thread tente de se reconnecter ; les autres (fragments, sondages…)
+    # passent aussitôt en mode dégradé au lieu d'attendre chacun 10 s. Base saine : aucune limite.
+    locked = False
+    if _DB_STATE.get("fails", 0) > 0:
+        if not _CONNECT_LOCK.acquire(blocking=False):
+            yield _NullCursor()
+            return
+        locked = True
     try:
         conn = get_connection()
     except Exception as e:
         _mark_db_failure(e)
-        print(f"[db] Connexion impossible ({type(e).__name__}) → mode dégradé")
+        print(f"[db] Connexion impossible ({type(e).__name__}) → mode dégradé (nouvel essai dans {_DB_STATE['cooldown_sec']} s)")
         yield _NullCursor()
         return
+    finally:
+        if locked:
+            _CONNECT_LOCK.release()
 
     # ── Requête : une erreur dans le corps du `with` doit être PROPAGÉE à l'appelant.
     #    (Avant, on faisait un 2e `yield` dans le except, ce qui provoque

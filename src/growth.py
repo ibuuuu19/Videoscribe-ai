@@ -64,11 +64,29 @@ def _save(d: dict) -> None:
     _FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _safe(default):
+    """Décorateur : si la base est coupée / en mode dégradé, on renvoie `default` au lieu de planter la page."""
+    import functools
+
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*a, **k):
+            try:
+                return fn(*a, **k)
+            except Exception as e:   # ConnectionError (mode dégradé), psycopg.OperationalError, timeout…
+                print(f"[growth] {fn.__name__} ignoré ({type(e).__name__}: {str(e)[:80]})")
+                return default(*a, **k) if callable(default) else default
+        return wrapper
+    return deco
+
+
+
 def _norm(code: str) -> str:
     return "".join(str(code or "").split()).upper()[:30]
 
 
 # ═══ Essai 7 jours ═══
+@_safe(True)
 def trial_used(user: str) -> bool:
     if _use_db():
         from src.core.db import db_cursor  # type: ignore[import-not-found]
@@ -85,13 +103,23 @@ def start_trial(user: str, current_plan: str = "free", days: int = 7):
         return False, _tn("n_trial_free_only", "L'essai est réservé aux comptes gratuits.")
     from src.user_manager import set_plan  # type: ignore[import-not-found]
     with _LOCK:
+        if _use_db():
+            try:
+                from src.core.db import is_db_available  # type: ignore[import-not-found]
+                if not is_db_available():
+                    return False, _tn("n_trial_fail", "Activation impossible pour le moment.")
+            except Exception:
+                pass
         if trial_used(user):
             return False, _tn("n_trial_used", "Vous avez déjà utilisé votre essai gratuit.")
         # on marque d'abord (évite le double clic), puis on active
         if _use_db():
             from src.core.db import db_cursor  # type: ignore[import-not-found]
-            with db_cursor() as cur:
-                cur.execute("INSERT INTO trials (username) VALUES (%s) ON CONFLICT DO NOTHING", (user,))
+            try:
+                with db_cursor() as cur:
+                    cur.execute("INSERT INTO trials (username) VALUES (%s) ON CONFLICT DO NOTHING", (user,))
+            except Exception:
+                return False, _tn("n_trial_fail", "Activation impossible pour le moment.")
         else:
             d = _load(); d["trials"][user] = datetime.now().isoformat(timespec="seconds"); _save(d)
         try:
@@ -102,6 +130,7 @@ def start_trial(user: str, current_plan: str = "free", days: int = 7):
 
 
 # ═══ Codes promo ═══
+@_safe(None)
 def _get_promo(code: str):
     code = _norm(code)
     if not code:
@@ -120,6 +149,7 @@ def _get_promo(code: str):
     return dict(p, code=code) if p else None
 
 
+@_safe(True)
 def _already_used(code: str, user: str) -> bool:
     if _use_db():
         from src.core.db import db_cursor  # type: ignore[import-not-found]
@@ -133,6 +163,12 @@ def check_promo(code: str, user: str = ""):
     """Renvoie (ok, pourcentage, message). Ne consomme rien."""
     p = _get_promo(code)
     if not p:
+        try:
+            from src.core.db import is_db_available  # type: ignore[import-not-found]
+            if _use_db() and not is_db_available():
+                return False, 0, _tn("n_promo_offline", "Service momentanément indisponible, réessayez dans un instant.")
+        except Exception:
+            pass
         return False, 0, _tn("n_promo_invalid", "Code promo invalide.")
     if p["expires"] and date.fromisoformat(p["expires"]) < date.today():
         return False, 0, _tn("n_promo_expired", "Ce code a expiré.")
@@ -147,6 +183,7 @@ def apply_discount(price: float, percent: int) -> float:
     return round(price * (100 - max(0, min(100, percent))) / 100, 2)
 
 
+@_safe(False)
 def consume_promo(code: str, user: str) -> bool:
     """À appeler UNE fois, après paiement confirmé."""
     ok, _, _ = check_promo(code, user)
@@ -172,6 +209,9 @@ def create_promo(code: str, percent: int, max_uses: int = 0, expires: str = "") 
     code = _norm(code)
     percent = max(1, min(90, int(percent)))
     if _use_db():
+        from src.core.db import is_db_available  # type: ignore[import-not-found]
+        if not is_db_available():
+            raise ConnectionError("Base indisponible : réessayez dans quelques secondes.")
         from src.core.db import db_cursor  # type: ignore[import-not-found]
         _ensure_schema()
         with db_cursor() as cur:
@@ -186,6 +226,7 @@ def create_promo(code: str, percent: int, max_uses: int = 0, expires: str = "") 
 
 
 # ═══ Administration : liste / suppression des codes, liste des essais ═══
+@_safe([])
 def list_promos() -> list:
     """Liste des codes promo (dicts : code, percent, max_uses, uses, expires)."""
     if _use_db():
@@ -199,6 +240,7 @@ def list_promos() -> list:
     return [dict(v, code=k) for k, v in sorted(_load()["promos"].items())]
 
 
+@_safe(False)
 def delete_promo(code: str) -> bool:
     code = _norm(code)
     if _use_db():
@@ -214,6 +256,7 @@ def delete_promo(code: str) -> bool:
     return ok
 
 
+@_safe([])
 def list_trials() -> list:
     """Essais démarrés : [{user, started}] (le plus récent d'abord)."""
     if _use_db():
@@ -227,6 +270,7 @@ def list_trials() -> list:
 
 
 # ═══ Rappels d'expiration (notification dans l'app + email) ═══
+@_safe(False)
 def _mark_once(user: str, key: str) -> bool:
     """True si ce rappel n'avait jamais été envoyé (et le mémorise)."""
     with _LOCK:
@@ -354,6 +398,7 @@ def is_lifetime(expires_iso) -> bool:
         return False
 
 
+@_safe(None)
 def reset_reminders(user: str) -> None:
     """Efface les rappels déjà envoyés pour ce compte (utile pour rejouer un test)."""
     with _LOCK:
