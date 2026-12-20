@@ -134,6 +134,7 @@ html body .stApp [data-testid="stExpandSidebarButton"] {{ width:42px !important;
 {_S} [data-testid="stSidebarContent"] {{ padding-top:3.6rem !important; }}
 {badge}
 }}
+
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
     components.html("""<script>
