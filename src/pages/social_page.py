@@ -48,6 +48,33 @@ _CSS = """
 .vsx-note, .vsx-title { filter:none !important; }
 .vsx-plan { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:.68rem; font-weight:800; letter-spacing:.02em; color:#fff; line-height:1.5; }
 .vsx-plan.t1 { background:#3B82F6; } .vsx-plan.t2 { background:#8B5CF6; } .vsx-plan.t3 { background:linear-gradient(135deg,#F59E0B,#EF4444); }
+.st-key-so_wrap { color: var(--vsx-ink); }
+.vsx-meta span, .vsx-cm .t span, .vsx-page-sub, .vsx-status, .vsx-views, .vsx-handle, .vsx-pmeta, .vsx-pstat span { color: var(--vsx-mut) !important; -webkit-text-fill-color: var(--vsx-mut) !important; opacity:1 !important; }
+.st-key-so_wrap [data-testid="stCaptionContainer"], .st-key-so_wrap [data-testid="stCaptionContainer"] * { color: var(--vsx-mut) !important; opacity:1 !important; }
+.st-key-so_wrap [class*="st-key-pa_"] button { color: var(--vsx-mut) !important; opacity:1 !important; }
+.st-key-so_wrap [class*="st-key-pa_"] button p, .st-key-so_wrap [class*="st-key-pa_"] button span { color: inherit !important; }
+.vsx-pb { display:inline-flex; align-items:center; margin-left:6px; vertical-align:middle; }
+.st-key-so_wrap [class*="st-key-pfl_"] { position:absolute; left:0; top:0; width:calc(100% - 130px) !important; height:46px; z-index:3; }
+.st-key-so_wrap [class*="st-key-pfl_"] *, .st-key-so_wrap [class*="st-key-pfl_"] button { width:100% !important; height:46px !important; min-height:46px !important; opacity:0; cursor:pointer; padding:0 !important; }
+/* profil public */
+.vsx-cover { height:120px; border-radius:16px 16px 0 0; background: linear-gradient(135deg, var(--vsx-acc), color-mix(in srgb, var(--vsx-acc) 45%, #0F1A2E)); }
+.vsx-phead { position:relative; padding:0 1rem 1rem; border:1px solid rgba(128,128,128,.22); border-top:0; border-radius:0 0 16px 16px; }
+.vsx-pav { width:96px; height:96px; border-radius:50%; margin-top:-48px; border:4px solid var(--vsx-bg); overflow:hidden; background:linear-gradient(135deg,#2E6DB4,#14B8A6); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.9rem; }
+.vsx-pav img { width:100%; height:100%; object-fit:cover; }
+.vsx-pname { font-size:1.35rem; font-weight:800; margin-top:.45rem; display:flex; align-items:center; flex-wrap:wrap; gap:2px; color:var(--vsx-ink); }
+.vsx-handle { font-size:.92rem; }
+.vsx-pbio { margin:.6rem 0 .4rem; font-size:.97rem; line-height:1.45; color:var(--vsx-ink); white-space:pre-wrap; }
+.vsx-pmeta { display:flex; flex-wrap:wrap; gap:.9rem; font-size:.88rem; align-items:center; }
+.vsx-pmeta svg { vertical-align:-3px; margin-right:4px; }
+.vsx-pmeta a { color:#1D9BF0 !important; -webkit-text-fill-color:#1D9BF0 !important; text-decoration:none; }
+.vsx-pstats { display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.7rem; }
+.vsx-pstat { font-size:.95rem; color:var(--vsx-ink); } .vsx-pstat b { font-weight:800; margin-right:4px; }
+.st-key-so_wrap .st-key-pf_card { position:relative; }
+.st-key-so_wrap .st-key-pf_act { position:absolute; right:1rem; top:132px; width:auto !important; z-index:4; }
+.st-key-so_wrap .st-key-pf_act button { border-radius:999px !important; font-weight:700; padding:.15rem 1.1rem !important; background:var(--vsx-ink) !important; border:1px solid var(--vsx-ink) !important; }
+.st-key-so_wrap .st-key-pf_act button p { color:var(--vsx-bg) !important; }
+.st-key-so_wrap .st-key-pf_act button:disabled { background:transparent !important; border-color:rgba(128,128,128,.5) !important; }
+.st-key-so_wrap .st-key-pf_act button:disabled p { color:var(--vsx-mut) !important; }
 .vsx-views { display:inline-flex; align-items:center; gap:5px; font-size:.82rem; opacity:.65; margin-left:auto; padding-right:.2rem; color:var(--vsx-ink); }
 .st-key-so_wrap [class*="st-key-fw_"] { position:absolute; right:.3rem; top:.75rem; width:auto !important; z-index:2; }
 .st-key-so_wrap [class*="st-key-fw_"] button { border-radius:999px !important; padding:.1rem .85rem !important; min-height:1.9rem !important; font-weight:700; border:1px solid var(--vsx-ink) !important; background: var(--vsx-ink) !important; }
@@ -132,8 +159,16 @@ def _tier_of(name: str) -> int:
         return 0
 
 
-def _plan_badge(name: str) -> str:
+def _plan_badge(name: str, size: int = 18) -> str:
+    """Badge du plan de l'utilisateur : le même que dans le menu / le profil (src.ui.usermenu.plan_badge)."""
     t = _tier_of(name)
+    try:
+        from src.ui.usermenu import plan_badge  # type: ignore[import-not-found]
+        b = plan_badge(t, size)
+        if b:
+            return f'<span class="vsx-pb">{b}</span>'
+    except Exception:
+        pass
     lab = {1: "Basic", 2: "Premium", 3: "Premium+"}.get(t)
     return f'<span class="vsx-plan t{t}">{lab}</span>' if lab else ""
 
@@ -217,6 +252,10 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                 + ('<div class="vsx-tags">' + "".join(f"<i>#{_E(t)}</i>" for t in tags) + "</div>" if tags else "")
                 + "</div>")
         st.markdown(head, unsafe_allow_html=True)
+        with st.container(key=f"pfl_{k}"):
+            if st.button(" ", key=f"pflb_{k}", help=TN("n_pf_open")):
+                st.session_state["so_profile"] = p["author"]
+                st.rerun()
         if not mine:
             _rel = so.relation(user, p["author"])
             if _rel in ("none", "incoming"):
@@ -325,6 +364,9 @@ def _tab_friends(user: str) -> None:
     for u in so.search_users(user, q):
         a, b = st.columns([4, 2], vertical_alignment="center")
         a.markdown(_person(u), unsafe_allow_html=True)
+        if a.button(TN("n_pf_open"), key=f"pfs_{u}", type="tertiary", icon=":material/account_circle:"):
+            st.session_state["so_profile"] = u
+            st.rerun()
         rel = so.relation(user, u)
         if rel == "none":
             if b.button(TN("n_so_add"), key=f"fa_{u}", use_container_width=True, icon=":material/person_add:"):
@@ -339,6 +381,9 @@ def _tab_friends(user: str) -> None:
         st.caption(TN("n_so_no_friends"))
     for u in fr:
         a, b = st.columns([6, 1], vertical_alignment="center")
+        if a.button(TN("n_pf_open"), key=f"pff_{u}", type="tertiary", icon=":material/account_circle:"):
+            st.session_state["so_profile"] = u
+            st.rerun()
         a.markdown(_person(u, f'<span style="opacity:.6;font-size:.85rem">· {_E(TN("n_so_posts_n", n=len(so.my_posts(u))))}</span>'),
                    unsafe_allow_html=True)
         if b.button(" ", key=f"rf_{u}", help=TN("n_so_remove"), type="tertiary", icon=":material/person_remove:"):
@@ -363,11 +408,125 @@ def _tab_mine(user: str, tier: int) -> None:
         _post_card(p, user, "m")
 
 
+def _fmt_date(iso: str) -> str:
+    try:
+        from datetime import datetime as _dt
+        months = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+                  "en": "January February March April May June July August September October November December",
+                  "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+                  "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember"}
+        lang = st.session_state.get("lang", "fr")
+        d = _dt.fromisoformat(iso[:10])
+        return f"{months.get(lang, months['fr']).split()[d.month - 1]} {d.year}"
+    except Exception:
+        return ""
+
+
+_IC_PIN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+_IC_LINK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+_IC_CAL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+
+
+def _render_profile(user: str, tier: int, target: str) -> None:
+    """Profil public d'un membre, façon X : bandeau, avatar, plan, description, stats, posts / amis."""
+    if st.button(TN("n_pf_back"), key="pf_back", type="tertiary", icon=":material/arrow_back:"):
+        st.session_state.pop("so_profile", None)
+        st.rerun()
+    prof = so.get_profile(target)
+    stt = so.profile_stats(target)
+    rel = so.relation(user, target)
+    since = _fmt_date(so.member_since(target))
+    meta = []
+    if prof["location"]:
+        meta.append(f'<span>{_IC_PIN}{_E(prof["location"])}</span>')
+    if prof["website"]:
+        shown = prof["website"].split("://", 1)[-1].rstrip("/")
+        meta.append(f'<span>{_IC_LINK}<a href="{_E(prof["website"], quote=True)}" target="_blank" rel="noopener noreferrer nofollow ugc">{_E(shown)}</a></span>')
+    if since:
+        meta.append(f'<span>{_IC_CAL}{_E(TN("n_pf_joined", date=since))}</span>')
+    bio = _E(prof["bio"]) if prof["bio"] else f'<span class="vsx-handle">{_E(TN("n_pf_no_bio"))}</span>'
+    chip = f' <span class="vsx-status">{_ST["friend"]} {_E(TN("n_pf_is_friend"))}</span>' if rel == "friend" else ""
+    with st.container(key="pf_card"):
+        st.markdown(
+            '<div class="vsx-cover"></div><div class="vsx-phead">'
+            f'{_avatar(target, "vsx-pav")}'
+            f'<div class="vsx-pname">{_E(target)}{_plan_badge(target, 24)}{chip}</div>'
+            f'<div class="vsx-handle">@{_E(target.replace(" ", "").lower())}</div>'
+            f'<div class="vsx-pbio">{bio}</div>'
+            f'<div class="vsx-pmeta">{"".join(meta)}</div>'
+            '<div class="vsx-pstats">'
+            f'<div class="vsx-pstat"><b>{stt["friends"]}</b><span>{_E(TN("n_pf_friends"))}</span></div>'
+            f'<div class="vsx-pstat"><b>{stt["posts"]}</b><span>{_E(TN("n_pf_posts"))}</span></div>'
+            f'<div class="vsx-pstat"><b>{stt["likes"]}</b><span>{_E(TN("n_pf_likes"))}</span></div>'
+            f'<div class="vsx-pstat"><b>{stt["views"]}</b><span>{_E(TN("n_pf_views"))}</span></div>'
+            '</div></div>', unsafe_allow_html=True)
+
+        editing_key = "pf_editing"
+        with st.container(key="pf_act"):
+            if rel == "self":
+                if st.button(TN("n_pf_edit"), key="pf_edit_btn"):
+                    st.session_state[editing_key] = not st.session_state.get(editing_key, False)
+                    st.rerun()
+            elif rel in ("none", "incoming"):
+                if st.button(TN("n_so_follow"), key="pf_follow", type="primary"):
+                    (so.accept if rel == "incoming" else so.send_request)(user, target)
+                    st.toast(TN("n_so_req_sent"))
+                    st.rerun()
+            elif rel == "outgoing":
+                st.button(TN("n_so_pending"), key="pf_follow", disabled=True)
+
+    if rel == "self" and st.session_state.get(editing_key):
+        with st.form("pf_form", border=False):
+            nb = st.text_area(TN("n_pf_bio"), value=prof["bio"], max_chars=so.BIO_MAX, placeholder=TN("n_pf_bio_ph"), height=90)
+            c1, c2 = st.columns(2)
+            nl = c1.text_input(TN("n_pf_loc"), value=prof["location"], max_chars=so.LOC_MAX)
+            nw = c2.text_input(TN("n_pf_web"), value=prof["website"], max_chars=so.WEB_MAX, placeholder="https://")
+            if st.form_submit_button(TN("n_pf_save"), type="primary", icon=":material/check:"):
+                ok, _err = so.save_profile(user, nb, nl, nw)
+                if ok:
+                    st.session_state[editing_key] = False
+                    st.toast(TN("n_pf_saved"))
+                    st.rerun()
+                else:
+                    st.error(TN("n_pf_bad_url"))
+
+    t_posts, t_friends = st.tabs([TN("n_pf_posts") + f" ({stt['posts']})", TN("n_pf_friends") + f" ({stt['friends']})"])
+    with t_posts:
+        plist = so.posts_by(target)
+        if not plist:
+            st.caption(TN("n_pf_no_posts"))
+        for p in plist:
+            _post_card(p, user, "p")
+    with t_friends:
+        fr = so.friends_of(target)
+        if not fr:
+            st.caption(TN("n_pf_no_friends"))
+        for u in fr:
+            a, b = st.columns([6, 2], vertical_alignment="center")
+            a.markdown(_person(u), unsafe_allow_html=True)
+            if b.button(TN("n_pf_open"), key=f"pfo_{u}", type="tertiary", icon=":material/account_circle:"):
+                st.session_state["so_profile"] = u
+                st.rerun()
+
+
+def open_profile(name: str) -> None:
+    """À appeler depuis un bouton (ex. page Profil) : ouvre la page publique d'un membre dans la Communauté."""
+    st.session_state["so_profile"] = name
+    st.session_state["page"] = "communaute"
+    st.rerun()
+
+
 def render_social(user: str, tier: int = 0) -> None:
     apply_widget_fix()
     _dark = st.session_state.get("theme", "light") == "dark"
-    _vars = "--vsx-ink:#E7E9EA;--vsx-bg:#0F1419;" if _dark else "--vsx-ink:#0F1419;--vsx-bg:#FFFFFF;"
-    st.markdown(_CSS + f"<style>.st-key-so_wrap{{{_vars}}}</style>", unsafe_allow_html=True)
+    _vars = ("--vsx-ink:#E7E9EA;--vsx-bg:#0F1419;--vsx-mut:#8B98A5;" if _dark else "--vsx-ink:#0F1419;--vsx-bg:#FFFFFF;--vsx-mut:#536471;") + f"--vsx-acc:{st.session_state.get('cfg_accent', '#2E6DB4')};"
+    _bcss = ""
+    try:
+        from src.ui.usermenu import _BADGE_CSS  # type: ignore[import-not-found]
+        _bcss = _BADGE_CSS
+    except Exception:
+        pass
+    st.markdown(_CSS + f"<style>.st-key-so_wrap{{{_vars}}}{_bcss}</style>", unsafe_allow_html=True)
     with st.container(key="so_wrap"):
         st.markdown(f'<div class="vsx-page-title">{_E(TN("n_so_title"))}</div><div class="vsx-page-sub">{_E(TN("n_so_sub"))}</div>',
                     unsafe_allow_html=True)
@@ -376,6 +535,13 @@ def render_social(user: str, tier: int = 0) -> None:
             render_help_hint("communaute")
         except Exception:
             pass
+        if st.session_state.get("so_profile"):
+            _render_profile(user, tier, st.session_state["so_profile"])
+            return
+        _, _bt = st.columns([5, 2])
+        if _bt.button(TN("n_pf_mine"), key="so_myprof", icon=":material/account_circle:", use_container_width=True):
+            st.session_state["so_profile"] = user
+            st.rerun()
         req_n = len(so.requests_of(user)["incoming"])
         t1, t2, t3 = st.tabs([TN("n_so_tab_feed"), TN("n_so_tab_friends") + (f" ({req_n})" if req_n else ""), TN("n_so_tab_mine")])
         with t1:
