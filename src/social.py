@@ -342,3 +342,47 @@ def search_users(user: str, q: str, limit: int = 8) -> list:
 def stats(user: str) -> dict:
     mine = my_posts(user)
     return {"posts": len(mine), "likes": sum(len(p["likes"]) for p in mine), "friends": len(friends_of(user))}
+
+
+# ───────────── profil public ─────────────
+BIO_MAX, LOC_MAX, WEB_MAX = 160, 40, 80
+
+
+def get_profile(user: str) -> dict:
+    d = docstore.get("profiles", user) or {}
+    return {"bio": d.get("bio", ""), "location": d.get("location", ""), "website": d.get("website", "")}
+
+
+def save_profile(user: str, bio: str = "", location: str = "", website: str = "") -> tuple[bool, str]:
+    """Enregistre la description publique. Le site web doit commencer par http(s):// (sinon https:// est ajouté)."""
+    bio = " ".join(str(bio or "").split())[:BIO_MAX]
+    location = " ".join(str(location or "").split())[:LOC_MAX]
+    website = str(website or "").strip()[:WEB_MAX]
+    if website:
+        if not re.match(r"^https?://", website, re.I):
+            website = "https://" + website
+        if not re.match(r"^https?://[^\s<>\"']+\.[^\s<>\"']+$", website, re.I):
+            return False, "url"
+    docstore.put("profiles", user, {"bio": bio, "location": location, "website": website})
+    return True, ""
+
+
+def posts_by(user: str) -> list:
+    """Posts publics (non masqués) d'un membre, du plus récent au plus ancien."""
+    res = [p for p in _posts().values() if p.get("author") == user and not p.get("hidden")]
+    res.sort(key=lambda p: p["created"], reverse=True)
+    return res
+
+
+def member_since(user: str) -> str:
+    """Date d'inscription (ISO, '' si inconnue)."""
+    try:
+        return str((_list_users().get(user) or {}).get("created_at", ""))[:10]
+    except Exception:
+        return ""
+
+
+def profile_stats(user: str) -> dict:
+    mine = posts_by(user)
+    return {"posts": len(mine), "likes": sum(len(p["likes"]) for p in mine),
+            "views": sum(int(p.get("views", 0) or 0) for p in mine), "friends": len(friends_of(user))}

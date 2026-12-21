@@ -29,12 +29,35 @@ def _svg(name, size=20):
             f"stroke-linecap='round' stroke-linejoin='round'>{_P[name]}</svg>")
 
 
+def _go_public(user, edit=False):
+    """Ouvre la page publique de l'utilisateur dans la Communauté (callback de bouton : le rerun est automatique)."""
+    st.session_state["so_profile"] = user
+    st.session_state["pf_editing"] = bool(edit)
+    st.session_state["page"] = "communaute"
+
+
 def _mix(a, b, t):
     try:
         a, b = a.lstrip("#"), b.lstrip("#")
         return "#" + "".join(f"{round(int(a[i:i+2],16)*(1-t)+int(b[i:i+2],16)*t):02X}" for i in (0, 2, 4))
     except Exception:
         return a
+
+
+def _pub_html(pub, e):
+    """Description publique (bio, lieu, site) affichée sous les pastilles du profil."""
+    out = ""
+    if pub.get("bio"):
+        out += f'<div class="pf-bio">{e(pub["bio"])}</div>'
+    meta = []
+    if pub.get("location"):
+        meta.append(f'<span>{e(pub["location"])}</span>')
+    if pub.get("website"):
+        w = pub["website"]
+        meta.append(f'<a href="{e(w)}" target="_blank" rel="noopener noreferrer nofollow">{e(w.split("://", 1)[-1].rstrip("/"))}</a>')
+    if meta:
+        out += f'<div class="pf-meta">{" · ".join(meta)}</div>'
+    return out
 
 
 def _css(acc, acc2, dark):
@@ -80,6 +103,12 @@ html body .stApp .st-key-pf_pwd [data-testid="stFormSubmitButton"] button {{ min
 html body .stApp .st-key-pf_pwd [data-testid="stFormSubmitButton"] button:hover {{ transform:translateY(-2px); }}
 html body .stApp .st-key-pf_del [data-testid="stFormSubmitButton"] button {{ min-height:50px; border-radius:999px !important; font-weight:800 !important; color:#EF4444 !important; background:transparent !important; border:1.5px solid rgba(239,68,68,.55) !important; transition:all .2s ease; }}
 html body .stApp .st-key-pf_del [data-testid="stFormSubmitButton"] button:hover {{ background:#EF4444 !important; color:#fff !important; box-shadow:0 12px 26px rgba(239,68,68,.35) !important; }}
+html body .stApp .pf-name a, html body .stApp .pf-sec h3 a, html body .stApp .pf-hero [data-testid="stHeaderActionElements"], html body .stApp .st-key-pf_pwd [data-testid="stHeaderActionElements"], html body .stApp .st-key-pf_del [data-testid="stHeaderActionElements"] {{ display:none !important; }}
+html body .stApp .pf-bio {{ max-width:560px; margin:.85rem auto 0; color:{soft} !important; font-size:.95rem; line-height:1.5; }}
+html body .stApp .pf-meta {{ display:flex; flex-wrap:wrap; justify-content:center; gap:.9rem; margin-top:.5rem; color:{soft} !important; font-size:.85rem; }}
+html body .stApp .pf-meta a {{ color:{acc} !important; text-decoration:none; font-weight:700; }}
+html body .stApp .st-key-pf_pubrow {{ justify-content:center; gap:.7rem; margin:-.2rem 0 1.2rem; }}
+html body .stApp .st-key-pf_pubrow button {{ border-radius:999px !important; font-weight:800 !important; min-height:46px; padding:0 1.3rem !important; }}
 @keyframes pfIn {{ from {{ opacity:0; transform:translateY(12px); }} to {{ opacity:1; transform:none; }} }}
 @media (max-width:900px) {{ html body .stApp .pf-stats {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
 @media (max-width:520px) {{ html body .stApp .pf-cover {{ height:110px; }} html body .stApp .pf-id {{ margin-top:-52px; }} html body .stApp .pf-av {{ width:104px; height:104px; }}
@@ -108,6 +137,12 @@ def render_profil(user, role, tier):
     st.markdown("<style>" + _BADGE_CSS + "</style>", unsafe_allow_html=True)
 
     info = list_users().get(user, {})
+    try:
+        from src.social import get_profile  # type: ignore[import-not-found]
+        from src.ui.i18n_new import TN  # type: ignore[import-not-found]
+        pub = get_profile(user)
+    except Exception:
+        pub, TN = {"bio": "", "location": "", "website": ""}, None
     cur = "premium_plus" if role == "admin" else get_plan(user)
     plan_name = PLANS[cur]["name"] if cur != "free" else T("plan_free")
     e = lambda x: _h.escape(str(x))
@@ -121,7 +156,12 @@ def render_profil(user, role, tier):
     st.markdown((f'<div class="pf-hero"><div class="pf-cover"></div><div class="pf-id">'
                  f'<div class="pf-av">{face}<span class="pf-on"></span><span class="pf-pb">{plan_badge(tier, 34)}</span></div>'
                  f'<h1 class="pf-name">@{e(user)}</h1><div class="pf-sub">{e(T("profile"))}</div>'
-                 f'<div class="pf-chips">{"".join(chips)}</div></div></div>').replace("\n", ""), unsafe_allow_html=True)
+                 f'<div class="pf-chips">{"".join(chips)}</div>{_pub_html(pub, e)}</div></div>').replace("\n", ""), unsafe_allow_html=True)
+
+    if TN is not None:   # lien avec la page publique (Communauté)
+        with st.container(horizontal=True, key="pf_pubrow"):
+            st.button(TN("n_pf_view_mine"), key="pf_pub_view", icon=":material/public:", on_click=_go_public, args=(user, False))
+            st.button(TN("n_pf_edit_bio"), key="pf_pub_edit", icon=":material/edit:", on_click=_go_public, args=(user, True))
 
     exp = info.get("premium_expires")
     try:
