@@ -165,6 +165,15 @@ def _avatar_src(name: str) -> str:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def _tier_of(name: str) -> int:
+    """Niveau de forfait d'un membre (0 gratuit · 1 basique · 2 premium · 3 premium+), identique à la logique de la page Profil :
+    un admin compte comme Premium+, sinon on lit son forfait actif (expiration comprise)."""
+    try:
+        from src.ui.fast import get_plan, list_users  # type: ignore[import-not-found]
+        if str((list_users().get(name) or {}).get("role", "")).lower() == "admin":
+            return 3
+        return {"free": 0, "basique": 1, "premium": 2, "premium_plus": 3}.get(str(get_plan(name)), 0)
+    except Exception:
+        pass
     try:
         from src.ui.fast import get_tier  # type: ignore[import-not-found]
         return int(get_tier(name) or 0)
