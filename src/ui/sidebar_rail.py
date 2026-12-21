@@ -59,6 +59,8 @@ def inject(accent: str = "#2E6DB4", ink: str = "#0F1A2E", unread: int = 0) -> No
     _dark = st.session_state.get("theme", "light") == "dark"
     _ink = "#F8FAFC" if _dark else "#0F1A2E"
     _tile_bg = "rgba(255,255,255,.07)" if _dark else "#FFFFFF"
+    _tip_bg = "#26334D" if _dark else "#0F1A2E"
+    _tip_bd = "rgba(255,255,255,.14)" if _dark else "rgba(15,26,46,.9)"
     _tile_bd = "rgba(255,255,255,.18)" if _dark else "rgba(15,26,46,.16)"
     _L = ['html body .stApp [data-testid="stSidebarCollapseButton"] button', 'html body .stApp [data-testid="stExpandSidebarButton"]']
     _T = ", ".join(_L)
@@ -80,6 +82,9 @@ def inject(accent: str = "#2E6DB4", ink: str = "#0F1A2E", unread: int = 0) -> No
 html body [data-testid="stTooltipContent"] {{ max-width:210px !important; white-space:normal !important; user-select:none !important; font-size:.8rem !important; font-weight:600 !important; line-height:1.35 !important;
    padding:.45rem .7rem !important; border-radius:10px !important; box-shadow:0 10px 28px rgba(15,26,46,.28) !important; text-align:center; }}
 html body [data-testid="stTooltipContent"] * {{ user-select:none !important; }}
+html body [data-testid="stTooltipContent"], html body [data-baseweb="tooltip"] [data-testid="stTooltipContent"] {{ background:{_tip_bg} !important; color:#F8FAFC !important; border:1px solid {_tip_bd} !important; }}
+html body [data-testid="stTooltipContent"] *, html body [data-testid="stTooltipContent"] p, html body [data-testid="stTooltipContent"] span {{ color:#F8FAFC !important; -webkit-text-fill-color:#F8FAFC !important; opacity:1 !important; }}
+html body [data-baseweb="popover"]:has([data-testid="stTooltipContent"]) > div, html body [data-baseweb="popover"]:has([data-testid="stTooltipContent"]) [data-baseweb="popover"] {{ background:transparent !important; box-shadow:none !important; }}
 /* carte utilisateur : supprime le fond sombre du bouton popover superposé */
 html body .stApp section[data-testid="stSidebar"] [data-testid="stPopover"], html body .stApp section[data-testid="stSidebar"] [data-testid="stPopover"] > div,
 html body .stApp section[data-testid="stSidebar"] [data-testid="stPopover"] button {{ background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; }}
@@ -134,7 +139,6 @@ html body .stApp [data-testid="stExpandSidebarButton"] {{ width:42px !important;
 {_S} [data-testid="stSidebarContent"] {{ padding-top:3.6rem !important; }}
 {badge}
 }}
-
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
     components.html("""<script>
