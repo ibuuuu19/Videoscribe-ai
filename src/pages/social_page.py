@@ -54,8 +54,21 @@ _CSS = """
 .st-key-so_wrap [class*="st-key-pa_"] button { color: var(--vsx-mut) !important; opacity:1 !important; }
 .st-key-so_wrap [class*="st-key-pa_"] button p, .st-key-so_wrap [class*="st-key-pa_"] button span { color: inherit !important; }
 .vsx-pb { display:inline-flex; align-items:center; margin-left:6px; vertical-align:middle; }
-.st-key-so_wrap [class*="st-key-pfl_"] { position:absolute; left:0; top:0; width:calc(100% - 130px) !important; height:46px; z-index:3; }
-.st-key-so_wrap [class*="st-key-pfl_"] *, .st-key-so_wrap [class*="st-key-pfl_"] button { width:100% !important; height:46px !important; min-height:46px !important; opacity:0; cursor:pointer; padding:0 !important; }
+.st-key-so_wrap [class*="st-key-pfl_"] { position:absolute; left:0; top:0; width:calc(100% - 150px) !important; height:46px; z-index:3; }
+.st-key-so_wrap [class*="st-key-pfl_"] *, .st-key-so_wrap [class*="st-key-pfl_"] button, .st-key-so_wrap [class*="st-key-pfl_"] button:hover, .st-key-so_wrap [class*="st-key-pfl_"] button:focus, .st-key-so_wrap [class*="st-key-pfl_"] button:active {
+   width:100% !important; height:46px !important; min-height:46px !important; opacity:0 !important; cursor:pointer; padding:0 !important; background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; transform:none !important; outline:none !important; }
+.st-key-so_wrap [class*="st-key-pfl_"] button::before, .st-key-so_wrap [class*="st-key-pfl_"] button::after { content:none !important; }
+.st-key-so_wrap [class*="st-key-pc_"]:has([class*="st-key-pfl_"]:hover) .vsx-meta b { text-decoration:underline; text-underline-offset:2px; }
+.st-key-so_wrap [class*="st-key-pc_"]:has([class*="st-key-pfl_"]:hover) .vsx-av { filter:brightness(.92); }
+/* onglets, boutons « retour » / « mon profil » : sobres, lisibles en clair comme en sombre */
+.st-key-so_wrap [data-baseweb="tab-list"] button[role="tab"] { background:transparent !important; box-shadow:none !important; border-radius:0 !important; color:var(--vsx-mut) !important; font-weight:700; }
+.st-key-so_wrap [data-baseweb="tab-list"] button[role="tab"] p { color:inherit !important; -webkit-text-fill-color:currentColor !important; }
+.st-key-so_wrap [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] { color:var(--vsx-ink) !important; }
+.st-key-so_wrap [data-baseweb="tab-list"] button[role="tab"]:hover { color:var(--vsx-ink) !important; background:rgba(128,128,128,.10) !important; }
+.st-key-so_wrap .st-key-so_myprof button, .st-key-so_wrap .st-key-pf_back button { background:transparent !important; background-image:none !important; box-shadow:none !important; color:var(--vsx-ink) !important; border:1px solid rgba(128,128,128,.35) !important; border-radius:999px !important; min-height:2.2rem !important; padding:.1rem .95rem !important; width:auto !important; }
+.st-key-so_wrap .st-key-so_myprof button p, .st-key-so_wrap .st-key-pf_back button p, .st-key-so_wrap .st-key-so_myprof button span, .st-key-so_wrap .st-key-pf_back button span { color:var(--vsx-ink) !important; -webkit-text-fill-color:var(--vsx-ink) !important; }
+.st-key-so_wrap .st-key-so_myprof button:hover, .st-key-so_wrap .st-key-pf_back button:hover { background:rgba(128,128,128,.12) !important; transform:none !important; }
+.st-key-so_wrap .st-key-so_myprof { display:flex; justify-content:flex-end; }
 /* profil public */
 .vsx-cover { height:120px; border-radius:16px 16px 0 0; background: linear-gradient(135deg, var(--vsx-acc), color-mix(in srgb, var(--vsx-acc) 45%, #0F1A2E)); }
 .vsx-phead { position:relative; padding:0 1rem 1rem; border:1px solid rgba(128,128,128,.22); border-top:0; border-radius:0 0 16px 16px; }
@@ -253,7 +266,7 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                 + "</div>")
         st.markdown(head, unsafe_allow_html=True)
         with st.container(key=f"pfl_{k}"):
-            if st.button(" ", key=f"pflb_{k}", help=TN("n_pf_open")):
+            if st.button(" ", key=f"pflb_{k}"):
                 st.session_state["so_profile"] = p["author"]
                 st.rerun()
         if not mine:
@@ -538,8 +551,8 @@ def render_social(user: str, tier: int = 0) -> None:
         if st.session_state.get("so_profile"):
             _render_profile(user, tier, st.session_state["so_profile"])
             return
-        _, _bt = st.columns([5, 2])
-        if _bt.button(TN("n_pf_mine"), key="so_myprof", icon=":material/account_circle:", use_container_width=True):
+        _, _bt = st.columns([3, 1])
+        if _bt.button(TN("n_pf_mine"), key="so_myprof", icon=":material/account_circle:", type="tertiary"):
             st.session_state["so_profile"] = user
             st.rerun()
         req_n = len(so.requests_of(user)["incoming"])
