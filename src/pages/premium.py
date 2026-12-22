@@ -609,10 +609,10 @@ Activation sous 24h ({days} jours).
     # ═══════════════════════════════════════════════════════════════
     _fr = st.session_state.get("cfg_lang", "fr") == "fr"
     _N = {
-        "free": ["n_x_so3"],
-        "basique": ["n_x_mock5", "n_x_folders3", "n_x_dash", "n_x_fc10", "n_x_so"],
-        "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10", "n_x_fc25"],
-        "premium_plus": ["n_x_folders_inf", "n_x_fc60"],
+        "free": ["n_x_so3", "n_x_cp_free"],
+        "basique": ["n_x_mock5", "n_x_folders3", "n_x_dash", "n_x_fc10", "n_x_so", "n_x_cp_basique"],
+        "premium": ["n_x_pack", "n_x_mock10", "n_x_folders10", "n_x_fc25", "n_x_cp_premium"],
+        "premium_plus": ["n_x_folders_inf", "n_x_fc60", "n_x_cp_plus"],
     }
     def _nf(key):
         return [TN(k) for k in _N.get(key, [])]

@@ -72,7 +72,23 @@ def _communaute():
     return ("Réseau intégré. Fil : résumés partagés par tous les membres, avec recherche, tags et tri (récents, populaires, mes amis) ; on peut aimer, commenter, enregistrer un résumé dans son historique ou signaler un contenu. "
             "Amis : chercher un pseudo, envoyer une demande, accepter ou refuser. Mes partages : tes résumés publiés (retirables à tout moment). "
             "Pour partager : ouvre une analyse puis clique « Partager avec la communauté ». Un résumé partagé est PUBLIC (visible par tous les inscrits). "
-            f"Le plan Gratuit permet {free} partages, les formules payantes sont illimitées. Un contenu signalé par {rep} personnes est masqué en attendant la décision de l'administrateur.")
+            f"Le plan Gratuit permet {free} partages, les formules payantes sont illimitées. Un contenu signalé par {rep} personnes est masqué en attendant la décision de l'administrateur. "
+            + _cplus_help())
+
+
+def _cplus_help() -> str:
+    cp = _try(lambda: __import__("src.community_plus", fromlist=["x"]))
+    if not cp:
+        return ""
+    t, c, j = cp.TAG_FOLLOW_LIMIT, cp.GROUP_CREATE, cp.GROUP_JOIN
+    return ("Communauté+ : série de jours d'activité (analyser, réviser, partager, commenter), niveaux et badges gagnés grâce à l'XP. "
+            f"Onglet « Pour toi » : suis des sujets (#tags) pour personnaliser ton fil — {t[0]} en Gratuit, {t[1]} en Basique, {t[2]} en Premium, {t[3]} en Premium+ — et vois les tendances. "
+            "Sur chaque résumé : réagir (Utile / Clair / À réviser), remercier un commentaire, l'auteur peut choisir la meilleure réponse. "
+            "Menu « Étudier » : créer des flashcards depuis un résumé (dès Basique), poser une question à l'IA (Premium+, "
+            f"{cp.AI_QUESTIONS_PER_DAY} par jour), ou remixer le résumé avec tes notes. "
+            f"Groupes d'étude (privés aux membres) : groupes rejoints {j[0]} en Gratuit, {j[1]} en Basique, {j[2]} en Premium, {j[3]} en Premium+ ; "
+            f"groupes créés : {c[0]} / {c[1]} / {c[2]} / {c[3]} selon le plan. Chaque semaine, un défi de 5 questions généré à partir des résumés du groupe, avec classement. "
+            "Pour partager dans un groupe : bouton de partage d'une analyse puis « Où partager ? ».")
 
 
 @section("studio", "Studio (examen blanc, pack, chat, quiz)", "analyse", "studio examen blanc chronométré pack publication youtube chat vidéo quiz actions")
