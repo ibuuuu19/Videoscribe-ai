@@ -187,3 +187,10 @@ _ROWS = {
 }
 
 EXTRA = {lang: {k: v[i] for k, v in _ROWS.items()} for i, lang in enumerate(("fr", "en", "es", "de"))}
+
+try:  # Communauté+
+    from src.ui import i18n_cplus as _cp
+    for _l, _d in _cp.EXTRA.items():
+        EXTRA[_l].update(_d)
+except Exception:
+    pass

@@ -109,6 +109,11 @@ def review(user: str, video_id: str, card_id: str, grade: int) -> bool:
         if c["id"] == card_id:
             d["cards"][i] = schedule(c, grade)
             docstore.put(COLL, _id(user, video_id), d)
+            try:   # série de jours + XP de la Communauté
+                from src import community_plus as _cp  # type: ignore[import-not-found]
+                _cp.record(user, "review")
+            except Exception:
+                pass
             return True
     return False
 

@@ -12,12 +12,21 @@ tout texte venant d'un utilisateur est échappé (html.escape) avant d'entrer da
 
 import html
 from datetime import datetime
+from typing import Any
 
 import streamlit as st
 
 from src import social as so  # type: ignore[import-not-found]
 from src.ui.i18n_new import TN  # type: ignore[import-not-found]
 from src.ui.widget_fix import apply_widget_fix  # type: ignore[import-not-found]
+
+cp: Any
+cpu: Any
+try:  # Communauté+ (série, niveaux, groupes…) : l'appli reste fonctionnelle si le module manque
+    from src import community_plus as cp  # type: ignore[import-not-found]
+    from src.ui import community_plus_ui as cpu  # type: ignore[import-not-found]
+except Exception:  # pragma: no cover
+    cp = cpu = None
 
 _E = html.escape
 
@@ -82,6 +91,14 @@ _CSS = """
 .vsx-pmeta a { color:#1D9BF0 !important; -webkit-text-fill-color:#1D9BF0 !important; text-decoration:none; }
 .vsx-pstats { display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.7rem; }
 .vsx-pstat { font-size:.95rem; color:var(--vsx-ink); } .vsx-pstat b { font-weight:800; margin-right:4px; }
+.st-key-so_wrap [class*="st-key-pr_"] { position:relative; }
+.st-key-so_wrap [class*="st-key-pr_"] .vsx-prow { display:flex; align-items:center; gap:.6rem; min-height:38px; }
+.st-key-so_wrap [class*="st-key-pr_"] .vsx-prow .vsx-av { position:static !important; width:34px; height:34px; flex:none; font-size:.78rem; }
+.st-key-so_wrap [class*="st-key-pr_"] .vsx-prow b { color:var(--vsx-ink); font-size:1rem; font-weight:800; }
+.st-key-so_wrap [class*="st-key-pr_"] .vsx-prow em { font-style:normal; opacity:.65; font-size:.85rem; }
+.st-key-so_wrap [class*="st-key-pn_"] { position:absolute; left:0; top:0; width:calc(100% - 60px) !important; height:100%; z-index:3; }
+.st-key-so_wrap [class*="st-key-pn_"] *, .st-key-so_wrap [class*="st-key-pn_"] button { position:absolute !important; inset:0; width:100% !important; height:100% !important; opacity:0 !important; background:transparent !important; border:none !important; box-shadow:none !important; cursor:pointer; margin:0 !important; padding:0 !important; }
+.st-key-so_wrap [class*="st-key-pr_"]:has([class*="st-key-pn_"]:hover) .vsx-prow b { text-decoration:underline; text-underline-offset:2px; }
 .st-key-so_wrap .st-key-pf_card { position:relative; }
 .st-key-so_wrap .st-key-pf_act { position:absolute; right:1rem; top:132px; width:auto !important; z-index:4; }
 .st-key-so_wrap .st-key-pf_act button { border-radius:999px !important; font-weight:700; padding:.15rem 1.1rem !important; background:var(--vsx-ink) !important; border:1px solid var(--vsx-ink) !important; }
@@ -195,6 +212,32 @@ def _plan_badge(name: str, size: int = 18) -> str:
     return f'<span class="vsx-plan t{t}">{lab}</span>' if lab else ""
 
 
+def _lvl(name: str) -> str:
+    try:
+        return cpu.level_pill(name) if cpu else ""
+    except Exception:
+        return ""
+
+
+_IC_REMIX = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8.5v1a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-1M12 12.5v4"/></svg>'
+_IC_GRP = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3 3 0 0 1 0 6M21 20c0-2.4-1.3-4.2-3.2-5"/></svg>'
+
+
+def _origin_line(p: dict) -> str:
+    """Ligne « Remix de @x » et pastille du groupe (tout est échappé)."""
+    out = []
+    if p.get("remix_author"):
+        out.append(f'<span class="vsx-remix">{_IC_REMIX}{_E(TN("n_cp_remix_of", name=p["remix_author"]))}</span>')
+    if p.get("group") and cp is not None:
+        try:
+            g = cp.get_group(p["group"])
+            if g:
+                out.append(f'<span class="vsx-grp">{_IC_GRP}{_E(TN("n_cp_in_group", name=g["name"]))}</span>')
+        except Exception:
+            pass
+    return f'<div>{"".join(out)}</div>' if out else ""
+
+
 def _avatar(name: str, cls: str = "vsx-av") -> str:
     src = _avatar_src(name)
     inner = f'<img src="{_E(src, quote=True)}" alt=""/>' if src else _E(_initials(name))
@@ -245,12 +288,23 @@ def render_share_button(record: dict, tier: int, user: str, key: str = "") -> No
         return
     vid = record.get("video_id", "x")
     k = f"shr_{key or vid}"
-    if so.is_shared(user, vid):
+    groups = {}
+    if cp is not None:
+        try:
+            groups = {g["id"]: g["name"] for g in cp.my_groups(user)}
+        except Exception:
+            groups = {}
+    free = [d for d in [""] + list(groups) if not so.is_shared(user, vid, d)]
+    if not free:
         st.markdown(f'<span class="vsx-status">{_ST["globe"]} {_E(TN("n_so_is_shared"))}</span>', unsafe_allow_html=True)
         return
-    if st.button(TN("n_so_share"), key=k, use_container_width=True, icon=":material/public:"):
-        ok, code = so.share_post(user, tier, record)
-        (st.success if ok else st.warning)(_share_msg(code))
+    dest = free[0]
+    if len(free) > 1 or (free[0] != "" and groups):
+        dest = st.selectbox(TN("n_cp_share_where"), free, key=k + "_dst",
+                            format_func=lambda d: TN("n_cp_share_public") if d == "" else groups.get(d, d))
+    if st.button(TN("n_so_share"), key=k, use_container_width=True, icon=":material/public:" if not dest else ":material/groups:"):
+        ok, code = so.share_post(user, tier, record, group=dest) if dest else so.share_post(user, tier, record)
+        (st.success if ok else st.warning)(TN("n_cp_share_nogroup") if code == "nogroup" else _share_msg(code))
         if ok:
             st.rerun()
 
@@ -269,8 +323,9 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
             pass
     with st.container(key=f"pc_{k}"):
         head = (f'<div class="vsx-head">{_avatar(p["author"])}'
-                f'<div class="vsx-meta"><b>{_E(p["author"])}</b>{_plan_badge(p["author"])}<span>· {_E(_ago(p["created"]))}</span></div>'
+                f'<div class="vsx-meta"><b>{_E(p["author"])}</b>{_plan_badge(p["author"])}{_lvl(p["author"])}<span>· {_E(_ago(p["created"]))}</span></div>'
                 f'<div class="vsx-title">{_E(p["title"] or p["video_id"])}</div>'
+                + _origin_line(p)
                 + ('<div class="vsx-tags">' + "".join(f"<i>#{_E(t)}</i>" for t in tags) + "</div>" if tags else "")
                 + "</div>")
         st.markdown(head, unsafe_allow_html=True)
@@ -284,7 +339,7 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                 with st.container(key=f"fw_{k}"):
                     if st.button(TN("n_so_follow"), key=f"fwb_{k}", help=TN("n_so_add")):
                         (so.accept if _rel == "incoming" and hasattr(so, "accept") else so.send_request)(user, p["author"])
-                        st.toast(TN("n_so_req_sent"))
+                        st.toast(TN("n_so_now_friends", name=p["author"]) if _rel == "incoming" else TN("n_so_req_sent"))
                         st.rerun()
             elif _rel == "outgoing":
                 with st.container(key=f"fw_{k}"):
@@ -293,6 +348,11 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
         if len(p["notes"]) > 3:
             with st.expander(TN("n_so_more", n=len(p["notes"]) - 3)):
                 st.markdown("".join(f'<div class="vsx-note">{_E(n)}</div>' for n in p["notes"][3:]), unsafe_allow_html=True)
+
+        if cpu:
+            _rx = cpu.reactions_line(p, user)
+            if _rx:
+                st.markdown(_rx, unsafe_allow_html=True)
 
         # barre d'actions : icône + compteur, discrets
         show_key = f"show_cm_{k}"
@@ -318,21 +378,44 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                         so.unshare(user, pid)
                         st.rerun()
 
+            if cpu:
+                with st.container(key=f"tools_{k}", horizontal=True):
+                    cpu.post_tools(p, user, _tier_of(user), k)
+
             with st.container(key=f"vw_{k}"):
                 st.markdown(f'<span class="vsx-views">{_ST["eye"]} {so.view_count(p)} <span style="opacity:.8">{_E(TN("n_so_views"))}</span></span>',
                             unsafe_allow_html=True)
 
         # commentaires (repliés par défaut ; le compteur sur l'icône les ouvre)
         if st.session_state.get(show_key, False):
-            for cm in p["comments"][-20:]:
-                r1, r2 = st.columns([12, 1], vertical_alignment="center")
+            _best = p.get("best", "")
+            _cms = p["comments"][-20:]
+            _cms = sorted(_cms, key=lambda c: c["id"] != _best)      # la meilleure réponse remonte en tête
+            for cm in _cms:
+                r1, r2 = st.columns([12, 3], vertical_alignment="center")
+                _isbest = bool(_best) and cm["id"] == _best
+                _badge = (f'<span class="vsx-best">{_E(TN("n_cp_best"))}</span>') if _isbest else ""
                 r1.markdown(f'<div class="vsx-cm">{_avatar(cm["user"])}' +
-                            f'<div class="t"><b>{_E(cm["user"])}</b>{_plan_badge(cm["user"])}<span>· {_E(_ago(cm["ts"]))}</span><br>{_E(cm["text"])}</div></div>',
+                            f'<div class="t"><b>{_E(cm["user"])}</b>{_plan_badge(cm["user"])}{_badge}<span>· {_E(_ago(cm["ts"]))}</span><br>{_E(cm["text"])}</div></div>',
                             unsafe_allow_html=True)
-                if cm["user"] == user or mine:
-                    if r2.button(" ", key=f"dc_{k}_{cm['id']}", help=TN("n_so_unshare"), type="tertiary", icon=":material/close:"):
-                        so.delete_comment(user, pid, cm["id"])
-                        st.rerun()
+                with r2:
+                    with st.container(horizontal=True, key=f"cx_{k}_{cm['id']}"):
+                        if cpu and cm["user"] != user:
+                            _th = user in cm.get("thanks", [])
+                            if st.button(str(len(cm.get("thanks", []))) if cm.get("thanks") else " ", key=f"th_{k}_{cm['id']}", type="tertiary",
+                                         help=TN("n_cp_thanked") if _th else TN("n_cp_thank"),
+                                         icon=":material/volunteer_activism:" if _th else ":material/thumb_up:"):
+                                cp.thank(user, pid, cm["id"])
+                                st.rerun()
+                        if cpu and mine and cm["user"] != user:
+                            if st.button(" ", key=f"bs_{k}_{cm['id']}", type="tertiary", help=TN("n_cp_best_mark"),
+                                         icon=":material/check_circle:" if _isbest else ":material/task_alt:"):
+                                cp.mark_best(user, pid, cm["id"])
+                                st.rerun()
+                        if cm["user"] == user or mine:
+                            if st.button(" ", key=f"dc_{k}_{cm['id']}", help=TN("n_so_unshare"), type="tertiary", icon=":material/close:"):
+                                so.delete_comment(user, pid, cm["id"])
+                                st.rerun()
             with st.form(f"cf_{k}", clear_on_submit=True, border=False):
                 c_in, c_btn = st.columns([8, 1], vertical_alignment="center")
                 txt = c_in.text_input(TN("n_so_comment_ph"), max_chars=so.MAX_COMMENT, key=f"ct_{k}",
@@ -368,15 +451,28 @@ def _person(name: str, extra: str = "") -> str:
     return f'<div style="display:flex;align-items:center;gap:10px">{av}<b>{_E(name)}</b>{extra}</div>'
 
 
+def _person_link(name: str, ctx: str, extra: str = "") -> None:
+    """Ligne unique avatar + nom + badge du plan ; un bouton invisible au-dessus ouvre le profil public."""
+    with st.container(key=f"pr_{ctx}_{name}"):
+        st.markdown(f'<div class="vsx-prow">{_avatar(name)}<b>{_E(name)}</b>{_plan_badge(name)}' + (f"<em>{extra}</em>" if extra else "") + "</div>",
+                    unsafe_allow_html=True)
+        with st.container(key=f"pn_{ctx}_{name}"):
+            if st.button(" ", key=f"pnb_{ctx}_{name}", help=TN("n_pf_open")):
+                st.session_state["so_profile"] = name
+                st.rerun()
+
+
 def _tab_friends(user: str) -> None:
     req = so.requests_of(user)
     if req["incoming"]:
         st.markdown("#### " + TN("n_so_incoming", n=len(req["incoming"])))
         for u in req["incoming"]:
             a, b, c = st.columns([6, 1, 1], vertical_alignment="center")
-            a.markdown(_person(u), unsafe_allow_html=True)
+            with a:
+                _person_link(u, "rq")
             if b.button(" ", key=f"ac_{u}", help=TN("n_so_accept"), type="tertiary", icon=":material/check:"):
-                so.accept(user, u)
+                if so.accept(user, u):
+                    st.toast(TN("n_so_now_friends", name=u))
                 st.rerun()
             if c.button(" ", key=f"dn_{u}", help=TN("n_so_decline"), type="tertiary", icon=":material/close:"):
                 so.decline(user, u)
@@ -385,10 +481,8 @@ def _tab_friends(user: str) -> None:
     q = st.text_input(TN("n_so_find_ph"), key="so_find", label_visibility="collapsed", placeholder=TN("n_so_find_ph"))
     for u in so.search_users(user, q):
         a, b = st.columns([4, 2], vertical_alignment="center")
-        a.markdown(_person(u), unsafe_allow_html=True)
-        if a.button(TN("n_pf_open"), key=f"pfs_{u}", type="tertiary", icon=":material/account_circle:"):
-            st.session_state["so_profile"] = u
-            st.rerun()
+        with a:
+            _person_link(u, "sr")
         rel = so.relation(user, u)
         if rel == "none":
             if b.button(TN("n_so_add"), key=f"fa_{u}", use_container_width=True, icon=":material/person_add:"):
@@ -403,11 +497,8 @@ def _tab_friends(user: str) -> None:
         st.caption(TN("n_so_no_friends"))
     for u in fr:
         a, b = st.columns([6, 1], vertical_alignment="center")
-        if a.button(TN("n_pf_open"), key=f"pff_{u}", type="tertiary", icon=":material/account_circle:"):
-            st.session_state["so_profile"] = u
-            st.rerun()
-        a.markdown(_person(u, f'<span style="opacity:.6;font-size:.85rem">· {_E(TN("n_so_posts_n", n=len(so.my_posts(u))))}</span>'),
-                   unsafe_allow_html=True)
+        with a:
+            _person_link(u, "fr", "· " + _E(TN("n_so_posts_n", n=len(so.my_posts(u)))))
         if b.button(" ", key=f"rf_{u}", help=TN("n_so_remove"), type="tertiary", icon=":material/person_remove:"):
             so.remove_friend(user, u)
             st.rerun()
@@ -481,7 +572,10 @@ def _render_profile(user: str, tier: int, target: str) -> None:
             f'<div class="vsx-pstat"><b>{stt["posts"]}</b><span>{_E(TN("n_pf_posts"))}</span></div>'
             f'<div class="vsx-pstat"><b>{stt["likes"]}</b><span>{_E(TN("n_pf_likes"))}</span></div>'
             f'<div class="vsx-pstat"><b>{stt["views"]}</b><span>{_E(TN("n_pf_views"))}</span></div>'
+            + (f'<div class="vsx-pstat"><b>{stt.get("thanks", 0)}</b><span>{_E(TN("n_cp_pf_thanks"))}</span></div>' if cpu else "") +
             '</div></div>', unsafe_allow_html=True)
+        if cpu:
+            cpu.gami_card(target, full=(rel == "self"))
 
         editing_key = "pf_editing"
         with st.container(key="pf_act"):
@@ -492,7 +586,7 @@ def _render_profile(user: str, tier: int, target: str) -> None:
             elif rel in ("none", "incoming"):
                 if st.button(TN("n_so_follow"), key="pf_follow", type="primary"):
                     (so.accept if rel == "incoming" else so.send_request)(user, target)
-                    st.toast(TN("n_so_req_sent"))
+                    st.toast(TN("n_so_now_friends", name=target) if rel == "incoming" else TN("n_so_req_sent"))
                     st.rerun()
             elif rel == "outgoing":
                 st.button(TN("n_so_pending"), key="pf_follow", disabled=True)
@@ -524,11 +618,7 @@ def _render_profile(user: str, tier: int, target: str) -> None:
         if not fr:
             st.caption(TN("n_pf_no_friends"))
         for u in fr:
-            a, b = st.columns([6, 2], vertical_alignment="center")
-            a.markdown(_person(u), unsafe_allow_html=True)
-            if b.button(TN("n_pf_open"), key=f"pfo_{u}", type="tertiary", icon=":material/account_circle:"):
-                st.session_state["so_profile"] = u
-                st.rerun()
+            _person_link(u, "pf")
 
 
 def open_profile(name: str) -> None:
@@ -548,7 +638,7 @@ def render_social(user: str, tier: int = 0) -> None:
         _bcss = _BADGE_CSS
     except Exception:
         pass
-    st.markdown(_CSS + f"<style>.st-key-so_wrap{{{_vars}}}{_bcss}</style>", unsafe_allow_html=True)
+    st.markdown(_CSS + (cpu.CSS if cpu else "") + f"<style>.st-key-so_wrap{{{_vars}}}{_bcss}</style>", unsafe_allow_html=True)
     with st.container(key="so_wrap"):
         st.markdown(f'<div class="vsx-page-title">{_E(TN("n_so_title"))}</div><div class="vsx-page-sub">{_E(TN("n_so_sub"))}</div>',
                     unsafe_allow_html=True)
@@ -565,9 +655,24 @@ def render_social(user: str, tier: int = 0) -> None:
             st.session_state["so_profile"] = user
             st.rerun()
         req_n = len(so.requests_of(user)["incoming"])
-        t1, t2, t3 = st.tabs([TN("n_so_tab_feed"), TN("n_so_tab_friends") + (f" ({req_n})" if req_n else ""), TN("n_so_tab_mine")])
+        if not cpu:
+            t1, t2, t3 = st.tabs([TN("n_so_tab_feed"), TN("n_so_tab_friends") + (f" ({req_n})" if req_n else ""), TN("n_so_tab_mine")])
+            with t1:
+                _tab_feed(user)
+            with t2:
+                _tab_friends(user)
+            with t3:
+                _tab_mine(user, tier)
+            return
+        cpu.gami_card(user)
+        t0, t1, tg, t2, t3 = st.tabs([TN("n_cp_tab_foryou"), TN("n_so_tab_feed"), TN("n_cp_tab_groups"),
+                                      TN("n_so_tab_friends") + (f" ({req_n})" if req_n else ""), TN("n_so_tab_mine")])
+        with t0:
+            cpu.render_for_you(user, tier, _post_card)
         with t1:
             _tab_feed(user)
+        with tg:
+            cpu.render_groups(user, tier, _post_card)
         with t2:
             _tab_friends(user)
         with t3:

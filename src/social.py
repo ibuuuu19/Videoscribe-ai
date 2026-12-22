@@ -58,12 +58,22 @@ def _list_users() -> dict:
     return list_users()
 
 
+def _cp(fn: str, *a, **k):
+    """Appelle community_plus (série, XP, badges…) sans jamais faire échouer l'action principale."""
+    try:
+        from src import community_plus as cp  # type: ignore[import-not-found]
+        return getattr(cp, fn)(*a, **k)
+    except Exception:
+        return None
+
+
 def _notify(user: str, icon: str, text: str) -> None:
     try:
         from src.notification_manager import notify  # type: ignore[import-not-found]
         notify(user, icon, text)
-    except Exception:
-        pass
+    except Exception as e:  # ne bloque jamais l'action, mais laisse une trace dans les logs
+        import logging
+        logging.getLogger("videoscribe.social").warning("notification non envoyée à %s : %s", user, e)
 
 
 # ───────────────────────── Partages ─────────────────────────
@@ -76,20 +86,24 @@ def my_posts(user: str) -> list:
     return sorted(ps, key=lambda p: p["created"], reverse=True)
 
 
-def is_shared(user: str, video_id: str) -> bool:
-    return any(p["video_id"] == video_id for p in my_posts(user))
+def is_shared(user: str, video_id: str, group: str = "") -> bool:
+    return any(p["video_id"] == video_id and p.get("group", "") == group for p in my_posts(user))
 
 
 def can_share(user: str, tier: int) -> bool:
     return tier >= 1 or len(my_posts(user)) < SHARE_LIMIT_FREE
 
 
-def share_post(user: str, tier: int, record: dict, tags=None) -> tuple[bool, str]:
-    """Partage un résumé. Renvoie (ok, code) ; code ∈ ok | already | limit | empty."""
+def share_post(user: str, tier: int, record: dict, tags=None, group: str = "", extra: dict | None = None) -> tuple[bool, str]:
+    """Partage un résumé (public, ou dans un groupe d'étude si `group`). Renvoie (ok, code) ; code ∈ ok | already | limit | empty | nogroup."""
     notes = [str(n) for n in (record.get("notes") or [])][:MAX_NOTES]
     if not notes:
         return False, "empty"
-    if is_shared(user, record.get("video_id", "")):
+    if group:
+        g = docstore.get("groups", group)
+        if not g or user not in g.get("members", []):
+            return False, "nogroup"
+    if is_shared(user, record.get("video_id", ""), group):
         return False, "already"
     if not can_share(user, tier):
         return False, "limit"
@@ -99,12 +113,47 @@ def share_post(user: str, tier: int, record: dict, tags=None) -> tuple[bool, str
         if t and t not in clean:
             clean.append(t)
     pid = uuid.uuid4().hex[:10]
-    docstore.put("posts", pid, {
+    doc = {
         "id": pid, "author": user, "video_id": record.get("video_id", ""), "title": str(record.get("title", ""))[:140],
         "lang": record.get("lang", ""), "notes": notes, "tags": clean[:6], "created": _now(),
         "likes": [], "comments": [], "reports": [], "hidden": False,
-    })
+    }
+    if group:
+        doc["group"] = group
+    if extra:
+        doc.update(extra)
+    docstore.put("posts", pid, doc)
+    _cp("record", user, "share")
+    if not group:
+        _cp("notify_tag_followers", doc)
+    else:
+        g = docstore.get("groups", group) or {}
+        for m in g.get("members", [])[:40]:
+            if m != user:
+                _notify(m, "users", f"{user} a partagé « {doc['title'][:40]} » dans {g.get('name', 'ton groupe')}")
     return True, "ok"
+
+
+def remix_post(user: str, tier: int, post_id: str, added: str) -> tuple[bool, str]:
+    """Republie le résumé d'un autre membre avec TES notes en plus ; l'original est cité (remix_of)."""
+    p = docstore.get("posts", post_id)
+    added = " ".join((added or "").split())[:300]
+    if not p or p.get("hidden") or p["author"] == user:
+        return False, "gone"
+    if len(added) < 3:
+        return False, "empty"
+    if p.get("group"):
+        g = docstore.get("groups", p["group"]) or {}
+        if user not in g.get("members", []):
+            return False, "nogroup"
+    rec = {"video_id": f"{p['video_id']}~remix~{user}", "title": p["title"], "lang": p.get("lang", ""),
+           "notes": list(p["notes"])[:MAX_NOTES - 1] + ["✎ " + added]}
+    ok, code = share_post(user, tier, rec, tags=post_tags(p), group=p.get("group", ""),
+                          extra={"remix_of": post_id, "remix_author": p["author"], "own_notes": [added]})
+    if ok:
+        _cp("record", user, "remix")
+        _notify(p["author"], "star", f"{user} a remixé ton résumé « {p['title'][:40]} »")
+    return ok, code
 
 
 def unshare(user: str, post_id: str, admin: bool = False) -> bool:
@@ -125,7 +174,7 @@ def feed(query: str = "", tag: str = "", sort: str = "recent", authors=None, lim
     tag = (tag or "").strip().lower().lstrip("#")
     res = []
     for p in _posts().values():
-        if p.get("hidden"):
+        if p.get("hidden") or p.get("group"):
             continue
         if authors is not None and p["author"] not in authors:
             continue
@@ -145,7 +194,7 @@ def feed(query: str = "", tag: str = "", sort: str = "recent", authors=None, lim
 def top_tags(n: int = 12) -> list:
     cnt: dict = {}
     for p in _posts().values():
-        if not p.get("hidden"):
+        if not p.get("hidden") and not p.get("group"):
             for t in post_tags(p):
                 cnt[t] = cnt.get(t, 0) + 1
     return [t for t, _ in sorted(cnt.items(), key=lambda kv: -kv[1])[:n]]
@@ -183,6 +232,7 @@ def toggle_like(user: str, post_id: str) -> bool:
         on = True
         if p["author"] != user:
             _notify(p["author"], "star", f"{user} a aimé ton résumé « {p['title'][:40]} »")
+            _cp("record", p["author"], "like_recv")
     docstore.put("posts", post_id, p)
     return on
 
@@ -205,6 +255,7 @@ def add_comment(user: str, post_id: str, text: str) -> tuple[bool, str]:
     docstore.put("posts", post_id, p)
     if p["author"] != user:
         _notify(p["author"], "mail", f"{user} a commenté « {p['title'][:40]} »")
+    _cp("record", user, "comment")
     return True, "ok"
 
 
@@ -246,7 +297,8 @@ def restore(post_id: str) -> None:
 # ───────────────────────── Amis ─────────────────────────
 def _fr(user: str) -> dict:
     d = docstore.get("friends", user) or {}
-    return {"friends": d.get("friends", []), "incoming": d.get("incoming", []), "outgoing": d.get("outgoing", [])}
+    # dédoublonne (une demande envoyée deux fois n'apparaît qu'une fois)
+    return {k: list(dict.fromkeys(d.get(k, []))) for k in ("friends", "incoming", "outgoing")}
 
 
 def _put_fr(user: str, d: dict) -> None:
@@ -289,8 +341,10 @@ def send_request(user: str, other: str) -> str:
     if rel in ("friend", "outgoing"):
         return "exists"
     a, b = _fr(user), _fr(other)
-    a["outgoing"].append(other)
-    b["incoming"].append(user)
+    if other not in a["outgoing"]:
+        a["outgoing"].append(other)
+    if user not in b["incoming"]:
+        b["incoming"].append(user)
     _put_fr(user, a)
     _put_fr(other, b)
     _notify(other, "user", f"{user} t'a envoyé une demande d'ami")
@@ -309,6 +363,7 @@ def accept(user: str, other: str) -> bool:
             d["friends"].append(y)
         _put_fr(x, d)
     _notify(other, "check", f"{user} a accepté ta demande d'ami")
+    _notify(user, "users", f"Tu es maintenant ami avec {other}")      # confirmation côté accepteur
     return True
 
 
@@ -369,7 +424,7 @@ def save_profile(user: str, bio: str = "", location: str = "", website: str = ""
 
 def posts_by(user: str) -> list:
     """Posts publics (non masqués) d'un membre, du plus récent au plus ancien."""
-    res = [p for p in _posts().values() if p.get("author") == user and not p.get("hidden")]
+    res = [p for p in _posts().values() if p.get("author") == user and not p.get("hidden") and not p.get("group")]
     res.sort(key=lambda p: p["created"], reverse=True)
     return res
 
@@ -384,5 +439,5 @@ def member_since(user: str) -> str:
 
 def profile_stats(user: str) -> dict:
     mine = posts_by(user)
-    return {"posts": len(mine), "likes": sum(len(p["likes"]) for p in mine),
+    return {"posts": len(mine), "likes": sum(len(p["likes"]) for p in mine), "thanks": _cp("thanks_received", user) or 0,
             "views": sum(int(p.get("views", 0) or 0) for p in mine), "friends": len(friends_of(user))}
