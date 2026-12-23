@@ -242,7 +242,8 @@ def comments_today(user: str) -> int:
     return sum(1 for p in _posts().values() for c in p["comments"] if c["user"] == user and c["ts"].startswith(day))
 
 
-def add_comment(user: str, post_id: str, text: str) -> tuple[bool, str]:
+def add_comment(user: str, post_id: str, text: str, parent: str = "") -> tuple[bool, str]:
+    """Ajoute un commentaire. `parent` : id du commentaire auquel on répond (les réponses restent à un seul niveau)."""
     text = (text or "").strip()[:MAX_COMMENT]
     if len(text) < 2:
         return False, "empty"
@@ -251,12 +252,43 @@ def add_comment(user: str, post_id: str, text: str) -> tuple[bool, str]:
         return False, "gone"
     if comments_today(user) >= COMMENTS_PER_DAY:
         return False, "limit"
-    p["comments"].append({"id": uuid.uuid4().hex[:8], "user": user, "text": text, "ts": _now()})
+    cm = {"id": uuid.uuid4().hex[:8], "user": user, "text": text, "ts": _now()}
+    target = None
+    if parent:
+        target = next((c for c in p["comments"] if c["id"] == parent), None)
+        if not target:
+            return False, "gone"
+        cm["parent"] = target.get("parent") or target["id"]      # on rattache toujours au commentaire racine
+        cm["to"] = target["user"]
+    p["comments"].append(cm)
     docstore.put("posts", post_id, p)
-    if p["author"] != user:
+    if target and target["user"] != user:
+        _notify(target["user"], "mail", f"{user} a répondu à ton commentaire sur « {p['title'][:40]} »")
+    if p["author"] != user and not (target and target["user"] == p["author"]):
         _notify(p["author"], "mail", f"{user} a commenté « {p['title'][:40]} »")
     _cp("record", user, "comment")
     return True, "ok"
+
+
+def like_comment(user: str, post_id: str, comment_id: str) -> bool:
+    """Aime / n'aime plus un commentaire. Renvoie True s'il est aimé après l'appel."""
+    p = docstore.get("posts", post_id)
+    if not p or p.get("hidden"):
+        return False
+    for c in p["comments"]:
+        if c["id"] == comment_id:
+            likes = c.setdefault("likes", [])
+            if user in likes:
+                likes.remove(user)
+                docstore.put("posts", post_id, p)
+                return False
+            likes.append(user)
+            docstore.put("posts", post_id, p)
+            if c["user"] != user:
+                _notify(c["user"], "star", f"{user} a aimé ton commentaire")
+                _cp("record", c["user"], "like_recv")
+            return True
+    return False
 
 
 def delete_comment(user: str, post_id: str, comment_id: str, admin: bool = False) -> bool:
@@ -265,7 +297,10 @@ def delete_comment(user: str, post_id: str, comment_id: str, admin: bool = False
         return False
     for c in p["comments"]:
         if c["id"] == comment_id and (c["user"] == user or p["author"] == user or admin):
-            p["comments"].remove(c)
+            # supprime aussi les réponses rattachées
+            p["comments"] = [x for x in p["comments"] if x["id"] != comment_id and x.get("parent") != comment_id]
+            if p.get("best") == comment_id:
+                p["best"] = ""
             docstore.put("posts", post_id, p)
             return True
     return False
