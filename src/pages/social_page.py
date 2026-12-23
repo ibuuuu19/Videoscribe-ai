@@ -91,6 +91,36 @@ _CSS = """
 .vsx-pmeta a { color:#1D9BF0 !important; -webkit-text-fill-color:#1D9BF0 !important; text-decoration:none; }
 .vsx-pstats { display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.7rem; }
 .vsx-pstat { font-size:.95rem; color:var(--vsx-ink); } .vsx-pstat b { font-weight:800; margin-right:4px; }
+.st-key-so_wrap [class*="st-key-cx_"] { margin-left:44px; gap:.1rem !important; flex-wrap:nowrap !important; align-items:center !important; width:calc(100% - 44px) !important; }
+.st-key-so_wrap [class*="st-key-cx_"] > * { flex:0 0 auto !important; width:auto !important; min-width:0 !important; }
+.st-key-so_wrap [class*="st-key-cx_"] button { color:var(--vsx-mut) !important; padding:.05rem .45rem !important; min-height:1.8rem !important; border-radius:999px !important; opacity:.8; }
+.st-key-so_wrap [class*="st-key-cx_"] button p, .st-key-so_wrap [class*="st-key-cx_"] button span { color:inherit !important; font-size:.8rem; }
+.st-key-so_wrap [class*="st-key-cx_"] button:hover { opacity:1; background:rgba(29,155,240,.12) !important; color:#1D9BF0 !important; }
+.st-key-so_wrap [class*="st-key-cl_on_"] button, .st-key-so_wrap [class*="st-key-cl_on_"] button * { color:#F91880 !important; opacity:1; }
+.st-key-so_wrap [class*="st-key-cl_off_"] button:hover { background:rgba(249,24,128,.12) !important; color:#F91880 !important; }
+.st-key-so_wrap [class*="st-key-cx_"] [data-testid="stElementContainer"] { margin:0 !important; }
+.st-key-so_wrap [class*="st-key-rpl_"] { margin-left:34px; width:calc(100% - 34px) !important; padding-left:.6rem; border-left:2px solid rgba(128,128,128,.25); }
+.st-key-so_wrap [class*="st-key-rpl_"] [class*="st-key-cx_"] { margin-left:44px; }
+.vsx-rto { font-size:.74rem; color:var(--vsx-mut); font-weight:600; }
+@media (max-width: 768px) { .st-key-so_wrap [class*="st-key-cx_"] { margin-left:0; width:100% !important; } .st-key-so_wrap [class*="st-key-rpl_"] { margin-left:12px; } .st-key-so_wrap [class*="st-key-rb_"] button p { display:none; } }
+.st-key-so_wrap [class*="st-key-pt_"] { position:absolute; left:54px; top:46px; width:calc(100% - 54px) !important; height:52px; z-index:3; }
+.st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-pfl_"]), .st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-fw_"]), .st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-pt_"]) { height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible; }
+.st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-pt_"]) { height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible; }
+.st-key-so_wrap [class*="st-key-pb_"] { position:relative; }
+.st-key-so_wrap [class*="st-key-pbo_"] { position:absolute; inset:0; z-index:3; }
+.st-key-so_wrap [class*="st-key-pt_"] *, .st-key-so_wrap [class*="st-key-pt_"] button, .st-key-so_wrap [class*="st-key-pb_"] button, .st-key-so_wrap [class*="st-key-pb_"] button:hover, .st-key-so_wrap [class*="st-key-pb_"] button:focus, .st-key-so_wrap [class*="st-key-pb_"] button:active {
+   position:absolute !important; inset:0; width:100% !important; height:100% !important; min-height:0 !important; opacity:0 !important; cursor:pointer; padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; transform:none !important; outline:none !important; margin:0 !important; }
+.st-key-so_wrap [class*="st-key-pb_"] [data-testid="stElementContainer"]:has(button) { position:absolute !important; inset:0; width:100% !important; height:100% !important; z-index:5; margin:0 !important; }
+.st-key-so_wrap [class*="st-key-pb_"] [data-testid="stButton"], .st-key-so_wrap [class*="st-key-pb_"] [data-testid="stButton"] > div { width:100% !important; height:100% !important; }
+.st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-rbar_"]), .st-key-so_wrap [class*="st-key-rbar_"] { position:sticky; bottom:14px; z-index:60; }
+.st-key-so_wrap [class*="st-key-rbar_"] [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; align-items:center; gap:.4rem !important; }
+.st-key-so_wrap [class*="st-key-rbar_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child { flex:1 1 auto !important; min-width:0 !important; width:auto !important; }
+.st-key-so_wrap [class*="st-key-rbar_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child { flex:0 0 auto !important; min-width:0 !important; width:auto !important; }
+.st-key-so_wrap [class*="st-key-rbar_"] { background:var(--vsx-bg); border:1px solid rgba(128,128,128,.32); border-radius:22px; padding:.55rem .9rem .25rem !important; box-shadow:0 10px 30px rgba(0,0,0,.18); margin-top:.8rem; }
+@media (max-width: 768px) {
+  .st-key-so_wrap [class*="st-key-pt_"] { left:0; width:100% !important; }
+  .st-key-so_wrap [data-testid="stLayoutWrapper"]:has(> [class*="st-key-rbar_"]), .st-key-so_wrap [class*="st-key-rbar_"] { bottom:104px; }
+}
 .st-key-so_wrap [class*="st-key-pr_"] { position:relative; }
 .st-key-so_wrap [class*="st-key-pr_"] .vsx-prow { display:flex; align-items:center; gap:.6rem; min-height:38px; }
 .st-key-so_wrap [class*="st-key-pr_"] .vsx-prow .vsx-av { position:static !important; width:34px; height:34px; flex:none; font-size:.78rem; }
@@ -310,13 +340,13 @@ def render_share_button(record: dict, tier: int, user: str, key: str = "") -> No
 
 
 # ───────────── carte d'un résumé (style X) ─────────────
-def _post_card(p: dict, user: str, ctx: str) -> None:
+def _post_card(p: dict, user: str, ctx: str, detail: bool = False) -> None:
     pid = p["id"]
     k = f"{ctx}_{pid}"
     mine = p["author"] == user
     liked = user in p["likes"]
     tags = so.post_tags(p)
-    if ctx == "f":
+    if ctx in ("f", "d"):
         try:
             so.add_view(user, pid)
         except Exception:
@@ -333,6 +363,10 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
             if st.button(" ", key=f"pflb_{k}"):
                 st.session_state["so_profile"] = p["author"]
                 st.rerun()
+        if not detail:
+            with st.container(key=f"pt_{k}"):          # le titre ouvre le post
+                if st.button(" ", key=f"ptb_{k}"):
+                    _open_post(pid)
         if not mine:
             _rel = so.relation(user, p["author"])
             if _rel in ("none", "incoming"):
@@ -344,8 +378,13 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
             elif _rel == "outgoing":
                 with st.container(key=f"fw_{k}"):
                     st.button(TN("n_so_pending"), key=f"fwb_{k}", disabled=True)
-        st.markdown("".join(f'<div class="vsx-note">{_E(n)}</div>' for n in p["notes"][:3]), unsafe_allow_html=True)
-        if len(p["notes"]) > 3:
+        _shown = p["notes"] if detail else p["notes"][:3]
+        with st.container(key=f"pb_{k}"):               # le texte ouvre le post
+            st.markdown("".join(f'<div class="vsx-note">{_E(n)}</div>' for n in _shown), unsafe_allow_html=True)
+            if not detail:
+                if st.button(" ", key=f"pbo_{k}"):
+                    _open_post(pid)
+        if len(p["notes"]) > 3 and not detail:
             with st.expander(TN("n_so_more", n=len(p["notes"]) - 3)):
                 st.markdown("".join(f'<div class="vsx-note">{_E(n)}</div>' for n in p["notes"][3:]), unsafe_allow_html=True)
 
@@ -357,7 +396,8 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
         # barre d'actions : icône + compteur, discrets
         show_key = f"show_cm_{k}"
         with st.container(horizontal=True, key=f"pa_{k}"):
-            if st.button(str(len(p["comments"])), key=f"cm_{k}", help=TN("n_so_comment_ph"), type="tertiary", icon=":material/chat_bubble_outline:"):
+            if st.button(str(len(p["comments"])), key=f"cm_{k}", help=TN("n_so_comment_ph"), type="tertiary", icon=":material/chat_bubble_outline:",
+                         disabled=detail):
                 st.session_state[show_key] = not st.session_state.get(show_key, False)
                 st.rerun()
             with st.container(key=f"{'lkon' if liked else 'lkoff'}_{k}"):
@@ -387,46 +427,112 @@ def _post_card(p: dict, user: str, ctx: str) -> None:
                             unsafe_allow_html=True)
 
         # commentaires (repliés par défaut ; le compteur sur l'icône les ouvre)
-        if st.session_state.get(show_key, False):
+        if detail or st.session_state.get(show_key, False):
             _best = p.get("best", "")
-            _cms = p["comments"][-20:]
-            _cms = sorted(_cms, key=lambda c: c["id"] != _best)      # la meilleure réponse remonte en tête
-            for cm in _cms:
-                r1, r2 = st.columns([12, 3], vertical_alignment="center")
+            _all = p["comments"]
+            _roots = [c for c in _all if not c.get("parent")][-(100 if detail else 20):]
+            _roots = sorted(_roots, key=lambda c: c["id"] != _best)      # la meilleure réponse remonte en tête
+            _rkey = f"rp_{k}"
+
+            def _one(cm: dict, reply: bool = False) -> None:
                 _isbest = bool(_best) and cm["id"] == _best
-                _badge = (f'<span class="vsx-best">{_E(TN("n_cp_best"))}</span>') if _isbest else ""
-                r1.markdown(f'<div class="vsx-cm">{_avatar(cm["user"])}' +
-                            f'<div class="t"><b>{_E(cm["user"])}</b>{_plan_badge(cm["user"])}{_badge}<span>· {_E(_ago(cm["ts"]))}</span><br>{_E(cm["text"])}</div></div>',
+                _badge = f'<span class="vsx-best">{_E(TN("n_cp_best"))}</span>' if _isbest else ""
+                _to = f'<div class="vsx-rto">{_E(TN("n_cp_cm_reply_to", name=cm["to"]))}</div>' if cm.get("to") else ""
+                st.markdown(f'<div class="vsx-cm">{_avatar(cm["user"])}' +
+                            f'<div class="t"><b>{_E(cm["user"])}</b>{_plan_badge(cm["user"])}{_badge}<span>· {_E(_ago(cm["ts"]))}</span>{_to or "<br>"}{_E(cm["text"])}</div></div>',
                             unsafe_allow_html=True)
-                with r2:
-                    with st.container(horizontal=True, key=f"cx_{k}_{cm['id']}"):
-                        if cpu and cm["user"] != user:
-                            _th = user in cm.get("thanks", [])
-                            if st.button(str(len(cm.get("thanks", []))) if cm.get("thanks") else " ", key=f"th_{k}_{cm['id']}", type="tertiary",
-                                         help=TN("n_cp_thanked") if _th else TN("n_cp_thank"),
-                                         icon=":material/volunteer_activism:" if _th else ":material/thumb_up:"):
-                                cp.thank(user, pid, cm["id"])
-                                st.rerun()
-                        if cpu and mine and cm["user"] != user:
-                            if st.button(" ", key=f"bs_{k}_{cm['id']}", type="tertiary", help=TN("n_cp_best_mark"),
-                                         icon=":material/check_circle:" if _isbest else ":material/task_alt:"):
-                                cp.mark_best(user, pid, cm["id"])
-                                st.rerun()
-                        if cm["user"] == user or mine:
-                            if st.button(" ", key=f"dc_{k}_{cm['id']}", help=TN("n_so_unshare"), type="tertiary", icon=":material/close:"):
-                                so.delete_comment(user, pid, cm["id"])
-                                st.rerun()
-            with st.form(f"cf_{k}", clear_on_submit=True, border=False):
-                c_in, c_btn = st.columns([8, 1], vertical_alignment="center")
-                txt = c_in.text_input(TN("n_so_comment_ph"), max_chars=so.MAX_COMMENT, key=f"ct_{k}",
-                                      label_visibility="collapsed", placeholder=TN("n_so_comment_ph"))
-                sent = c_btn.form_submit_button(" ", icon=":material/send:", type="tertiary", help=TN("n_so_send"))
-                if sent and txt.strip():
-                    ok, code = so.add_comment(user, pid, txt)
-                    if ok:
+                _lk = cm.get("likes", [])
+                _liked = user in _lk
+                with st.container(horizontal=True, key=f"cx_{k}_{cm['id']}"):
+                    with st.container(key=f"{'cl_on' if _liked else 'cl_off'}_{k}_{cm['id']}"):
+                        if st.button(str(len(_lk)) if _lk else " ", key=f"cl_{k}_{cm['id']}", type="tertiary",
+                                     icon=":material/favorite:" if _liked else ":material/favorite_border:", help=TN("n_cp_cm_like")):
+                            so.like_comment(user, pid, cm["id"])
+                            st.rerun()
+                    if st.button(TN("n_cp_cm_reply"), key=f"rb_{k}_{cm['id']}", type="tertiary", icon=":material/reply:"):
+                        st.session_state[_rkey] = "" if st.session_state.get(_rkey) == cm["id"] else cm["id"]
                         st.rerun()
-                    elif code == "limit":
-                        st.warning(TN("n_so_comment_limit"))
+                    if cpu and cm["user"] != user:
+                        _th = user in cm.get("thanks", [])
+                        if st.button(str(len(cm.get("thanks", []))) if cm.get("thanks") else " ", key=f"th_{k}_{cm['id']}", type="tertiary",
+                                     help=TN("n_cp_thanked") if _th else TN("n_cp_thank"),
+                                     icon=":material/volunteer_activism:" if _th else ":material/thumb_up:"):
+                            cp.thank(user, pid, cm["id"])
+                            st.rerun()
+                    if cpu and mine and cm["user"] != user and not reply:
+                        if st.button(" ", key=f"bs_{k}_{cm['id']}", type="tertiary", help=TN("n_cp_best_mark"),
+                                     icon=":material/check_circle:" if _isbest else ":material/task_alt:"):
+                            cp.mark_best(user, pid, cm["id"])
+                            st.rerun()
+                    if cm["user"] == user or mine:
+                        if st.button(" ", key=f"dc_{k}_{cm['id']}", help=TN("n_so_unshare"), type="tertiary", icon=":material/delete:"):
+                            so.delete_comment(user, pid, cm["id"])
+                            st.rerun()
+                if not detail and st.session_state.get(_rkey) == cm["id"]:
+                    with st.form(f"rf_{k}_{cm['id']}", clear_on_submit=True, border=False):
+                        f1, f2, f3 = st.columns([10, 1, 1], vertical_alignment="center")
+                        rt = f1.text_input(TN("n_cp_cm_reply_ph", name=cm["user"]), max_chars=so.MAX_COMMENT, key=f"rt_{k}_{cm['id']}",
+                                           label_visibility="collapsed", placeholder=TN("n_cp_cm_reply_ph", name=cm["user"]))
+                        go = f2.form_submit_button(" ", key=f"rfs_{k}_{cm['id']}", icon=":material/send:", type="tertiary", help=TN("n_so_send"))
+                        no = f3.form_submit_button(" ", key=f"rfc_{k}_{cm['id']}", icon=":material/close:", type="tertiary", help=TN("n_cp_cm_cancel"))
+                        if no:
+                            st.session_state[_rkey] = ""
+                            st.rerun()
+                        if go and rt.strip():
+                            ok, code = so.add_comment(user, pid, rt, parent=cm["id"])
+                            if ok:
+                                st.session_state[_rkey] = ""
+                                st.rerun()
+                            elif code == "limit":
+                                st.warning(TN("n_so_comment_limit"))
+
+            for cm in _roots:
+                _one(cm)
+                _kids = [c for c in _all if c.get("parent") == cm["id"]]
+                if _kids:
+                    with st.container(key=f"rpl_{k}_{cm['id']}"):
+                        for kid in _kids:
+                            _one(kid, reply=True)
+            _tg = next((c for c in _all if c["id"] == st.session_state.get(_rkey)), None) if detail else None
+            with st.container(key=f"rbar_{k}" if detail else f"rinl_{k}"):
+                if _tg:
+                    q1, q2 = st.columns([9, 1], vertical_alignment="center")
+                    q1.markdown(f'<div class="vsx-rto" style="margin:0"><b>{_E(TN("n_cp_cm_replying", name=_tg["user"]))}</b> · {_E(_tg["text"][:60])}</div>',
+                                unsafe_allow_html=True)
+                    if q2.button(" ", key=f"rcl_{k}", type="tertiary", icon=":material/close:", help=TN("n_cp_cm_cancel")):
+                        st.session_state[_rkey] = ""
+                        st.rerun()
+                with st.form(f"cf_{k}", clear_on_submit=True, border=False):
+                    c_in, c_btn = st.columns([8, 1], vertical_alignment="center")
+                    _ph = TN("n_cp_cm_reply_ph", name=_tg["user"]) if _tg else (TN("n_cp_cm_post_ph") if detail else TN("n_so_comment_ph"))
+                    txt = c_in.text_input(_ph, max_chars=so.MAX_COMMENT, key=f"ct_{k}", label_visibility="collapsed", placeholder=_ph)
+                    sent = c_btn.form_submit_button(" ", icon=":material/send:", type="tertiary", help=TN("n_so_send"))
+                    if sent and txt.strip():
+                        ok, code = so.add_comment(user, pid, txt, parent=_tg["id"] if _tg else "")
+                        if ok:
+                            st.session_state[_rkey] = ""
+                            st.rerun()
+                        elif code == "limit":
+                            st.warning(TN("n_so_comment_limit"))
+
+
+def _open_post(pid: str) -> None:
+    st.session_state["so_post"] = pid
+    st.session_state.pop("so_profile", None)
+    st.rerun()
+
+
+def _render_post_detail(user: str, pid: str) -> None:
+    """Page d'un post (façon X) : le post en entier, ses commentaires, et la barre de réponse collée en bas."""
+    if st.button(TN("n_cp_post_title"), key="po_back", type="tertiary", icon=":material/arrow_back:"):
+        st.session_state.pop("so_post", None)
+        st.rerun()
+    p = so.get_post(pid)
+    if not p or p.get("hidden"):
+        st.session_state.pop("so_post", None)
+        st.info(TN("n_cp_post_gone"))
+        return
+    _post_card(p, user, "d", detail=True)
 
 
 # ───────────── onglets ─────────────
@@ -649,6 +755,9 @@ def render_social(user: str, tier: int = 0) -> None:
             pass
         if st.session_state.get("so_profile"):
             _render_profile(user, tier, st.session_state["so_profile"])
+            return
+        if st.session_state.get("so_post"):
+            _render_post_detail(user, st.session_state["so_post"])
             return
         _, _bt = st.columns([3, 1])
         if _bt.button(TN("n_pf_mine"), key="so_myprof", icon=":material/account_circle:", type="tertiary"):
