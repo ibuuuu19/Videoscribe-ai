@@ -74,19 +74,19 @@ html body .stApp .st-key-vsnav [data-testid="stPopover"] button svg, html body .
 html body .stApp .st-key-vsnav [data-testid="stPopover"] button, html body .stApp .st-key-vsnav [data-testid="stPopover"] button > div{{width:auto !important;max-width:none !important;overflow:visible !important;}}
 html body .stApp .st-key-vsnav [data-testid="stPopover"] button p{{overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important;}}
 [data-testid="stPopoverBody"]:has(.vsn-pp) .stButton button{{border-radius:999px !important;background:{teal} !important;border:none !important;min-height:46px;margin-top:.4rem;}}
-[data-testid="stPopoverBody"]:has(.vsn-pp) .stButton button p{{color:#fff !important;font-weight:800 !important;}}
+[data-testid="stPopoverBody"]:has(.vsn-pp) .stButton button p{{color:{"#fff" if light else "#06201D"} !important;-webkit-text-fill-color:{"#fff" if light else "#06201D"} !important;font-weight:800 !important;}}
 [data-testid="stPopoverBody"]:has(.vsn-pp) .stButton button:hover{{background:{"#008F85" if light else "#5EEAD4"} !important;}}
-[data-testid="stPopoverBody"]:has(.vsn-pp){{width:min(760px,94vw) !important;max-width:94vw !important;border-radius:20px !important;padding:1.1rem !important;}}
+html body [data-testid="stPopoverBody"]:has(.vsn-pp){{background:{"#FFFFFF" if light else "#0F1A2E"} !important;border:1px solid {line} !important;width:min(760px,94vw) !important;max-width:94vw !important;border-radius:20px !important;padding:1.1rem !important;}}
 .vsn-pp{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;}}
 .vsn-pl{{border:1px solid {line};border-radius:16px;padding:.9rem .85rem;background:{hov};}}
 .vsn-pl.hl{{border-color:{teal};box-shadow:0 0 0 1px {teal};}}
-.vsn-pl b{{display:block;font-family:'Sora',sans-serif;font-size:1rem;color:{ink};}}
-.vsn-pl em{{display:block;font-style:normal;font-size:.76rem;color:{soft};margin:.15rem 0 .5rem;line-height:1.4;}}
+html body [data-testid="stPopoverBody"]:has(.vsn-pp) .vsn-pl b{{-webkit-text-fill-color:{ink} !important;color:{ink} !important;display:block;font-family:'Sora',sans-serif;font-size:1rem;color:{ink};}}
+html body [data-testid="stPopoverBody"]:has(.vsn-pp) .vsn-pl em{{-webkit-text-fill-color:{soft} !important;color:{soft} !important;display:block;font-style:normal;font-size:.76rem;color:{soft};margin:.15rem 0 .5rem;line-height:1.4;}}
 .vsn-pl ul{{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;}}
-.vsn-pl li{{font-size:.78rem;color:{ink};line-height:1.35;padding-left:1.1rem;position:relative;}}
+html body [data-testid="stPopoverBody"]:has(.vsn-pp) .vsn-pl li{{-webkit-text-fill-color:{ink} !important;color:{ink} !important;font-size:.78rem;color:{ink};line-height:1.35;padding-left:1.1rem;position:relative;}}
 .vsn-pl li::before{{content:"✓";position:absolute;left:0;color:{teal};font-weight:800;}}
-.vsn-pl .pl{{margin-top:.5rem;font-size:.72rem;font-weight:800;color:{teal};}}
-.vsn-pop{{display:inline-block;margin-left:6px;font-size:.62rem;font-weight:800;background:{teal};color:#fff;border-radius:999px;padding:1px 7px;vertical-align:middle;}}
+html body [data-testid="stPopoverBody"]:has(.vsn-pp) .vsn-pl .pl{{-webkit-text-fill-color:{teal} !important;color:{teal} !important;margin-top:.5rem;font-size:.72rem;font-weight:800;color:{teal};}}
+html body .vsn-pop{{color:#fff !important;-webkit-text-fill-color:#fff !important;display:inline-block;margin-left:6px;font-size:.62rem;font-weight:800;background:{teal};color:#fff;border-radius:999px;padding:1px 7px;vertical-align:middle;}}
 html body .stApp .st-key-vsnav .st-key-ln_theme button{{width:40px !important;height:40px !important;padding:0 !important;justify-content:center;border:1px solid {line} !important;background:{hov} !important;}}
 @media (max-width:900px){{
   html body .stApp div[data-testid="stMainBlockContainer"], html body .stApp section.main > div.block-container{{padding-top:7.2rem !important;}}
@@ -127,13 +127,14 @@ def _tarifs_menu() -> None:
         pop = f'<span class="vsn-pop">★ {_html.escape(str(T("popular")))}</span>' if hl else ""
         cells += (f'<div class="vsn-pl{" hl" if hl else ""}"><b>{_html.escape(str(name))}{pop}</b>'
                   f'<em>{_html.escape(str(tag))}</em><ul>{li}</ul>{pl}</div>')
+    lab = "Tarifs" if st.session_state.get("cfg_lang", "fr") == "fr" else T("m_premium")
     try:
-        pop_ctx = st.popover(T("m_premium"), key="ln_tarifs")
+        pop_ctx = st.popover(lab, key="ln_tarifs")
     except TypeError:
-        pop_ctx = st.popover(T("m_premium"))
+        pop_ctx = st.popover(lab)
     with pop_ctx:
         st.markdown(f'<div class="vsn-pp">{cells}</div>', unsafe_allow_html=True)
-        if st.button(f"{T('m_premium')} →", key="ln_tarifs_all", type="primary", use_container_width=True):
+        if st.button(f"{lab} →", key="ln_tarifs_all", type="primary", use_container_width=True):
             st.session_state.page = "premium"; st.rerun()
 
 
