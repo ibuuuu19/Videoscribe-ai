@@ -305,6 +305,41 @@ html body .stApp .vsa-st.active span{{color:{ink} !important;}}
 @media (max-width:900px){{ html body .stApp .vsa-left{{display:none;}} html body .stApp div[data-testid="stColumn"]:has(.vsa-left){{display:none !important;}} .vsa-st span{{font-size:.66rem;}} }}
 </style>""", unsafe_allow_html=True)
 
+    teal = "#00A99D" if light else "#2DD4BF"
+    left_bg = ("linear-gradient(180deg,#FFFFFF 0%,#E6F6F3 38%,#ECE8FB 72%,#FDEBF2 100%)" if light else
+               "radial-gradient(520px 300px at 10% 0%,rgba(45,212,191,.22),transparent 65%),radial-gradient(520px 300px at 95% 100%,rgba(139,92,246,.22),transparent 65%),linear-gradient(160deg,#0B1220,#0E172B)")
+    lt = "#0F1A2E" if light else "#F8FAFC"
+    ls = "#4A5A7A" if light else "rgba(203,213,225,.88)"
+    lc = "rgba(255,255,255,.8)" if light else "rgba(255,255,255,.06)"
+    ll = "rgba(15,26,46,.09)" if light else "rgba(255,255,255,.12)"
+    M = 'html body .stApp [data-testid="stMarkdownContainer"] .vsa-left'
+    st.markdown(f"""<style>
+/* ═════ Surcouche « Netlify » : panneau pastel, carte épurée, CTA teal en pilule ═════ */
+html body .stApp .vsa-left{{background:{left_bg} !important;border:1px solid {ll} !important;box-shadow:none !important;color:{lt};border-radius:28px;}}
+html body .stApp .vsa-left::before{{display:none;}}
+{M} .vsa-brand,{M} .vsa-brand span,{M} h2.vsa-h2,{M} .vsa-feat b,{M} .vsa-qa b{{color:{lt} !important;-webkit-text-fill-color:{lt} !important;}}
+{M} .vsa-lead,{M} .vsa-quote{{color:{ls} !important;-webkit-text-fill-color:{ls} !important;}}
+{M} .vsa-feat small,{M} .vsa-qa small{{color:{ls} !important;-webkit-text-fill-color:{ls} !important;}}
+{M} .vsa-pills span{{color:{lt} !important;-webkit-text-fill-color:{lt} !important;background:{lc};border-color:{ll};}}
+{M} .vsa-brand i,{M} .vsa-h2 em{{background:linear-gradient(92deg,#00A99D,#6D5BE8 70%,#E0529C) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important;}}
+html body .stApp .vsa-h2{{font-size:clamp(2rem,3.2vw,3rem);letter-spacing:-.05em;}}
+html body .stApp .vsa-feat{{background:{lc};border-color:{ll};backdrop-filter:blur(6px);}}
+html body .stApp .vsa-feat .ic{{background:{teal};box-shadow:none;}}
+html body .stApp .vsa-quote{{border-top-color:{ll};}}
+html body .stApp .vsa-pills svg{{stroke:{teal};}}
+{V}{{border-radius:22px !important;box-shadow:none !important;}}
+{V} [data-testid="stTextInput"] input:focus{{border-color:{teal} !important;box-shadow:0 0 0 3px rgba(0,169,157,.22) !important;}}
+{V} .stButton > button, {V} [data-testid="stFormSubmitButton"] button{{border-radius:999px !important;}}
+{V} button[data-testid*="primary"], {V} button[kind="primary"], {V} button[kind="primaryFormSubmit"]{{background:{teal} !important;box-shadow:0 10px 26px rgba(0,169,157,.30) !important;}}
+{V} button[data-testid*="primary"]:hover, {V} button[kind="primary"]:hover, {V} button[kind="primaryFormSubmit"]:hover{{background:{"#008F85" if light else "#5EEAD4"} !important;box-shadow:0 14px 30px rgba(0,169,157,.38) !important;}}
+{V} button[data-testid*="primary"] p, {V} button[kind="primary"] p, {V} button[kind="primaryFormSubmit"] p{{color:{"#fff" if light else "#06201D"} !important;}}
+{V} .stButton > button:not([data-testid*="primary"]):hover, {V} [data-testid="stFormSubmitButton"] button:not([kind="primaryFormSubmit"]):hover{{background:{ink} !important;border-color:{ink} !important;}}
+{V} .stButton > button:not([data-testid*="primary"]):hover p, {V} [data-testid="stFormSubmitButton"] button:not([kind="primaryFormSubmit"]):hover p{{color:{"#fff" if light else "#0B1220"} !important;}}
+html body .stApp .vsa-st.active i{{background:{teal};box-shadow:0 10px 22px rgba(0,169,157,.32);}}
+html body .stApp .vsa-st.done i{{background:{teal};}}
+html body .stApp .vsa-st.done::before, html body .stApp .vsa-st.active::before{{background:{teal};}}
+</style>""", unsafe_allow_html=True)
+
 
 def render_login():
     capture_ref()

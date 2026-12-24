@@ -99,6 +99,7 @@ _THEMES = {
         line="rgba(15,26,46,.10)", shadow="0 12px 40px rgba(15,26,46,.07)",
         shadowh="0 28px 64px rgba(46,109,180,.20)", chip="rgba(46,109,180,.09)",
         accent="#2E6DB4", ok="#0E9F6E", bandbg="linear-gradient(160deg,#F8FAFC,#EEF3FB)",
+        teal="#00A99D", tealh="#008F85", hbg="linear-gradient(180deg,#FFFFFF 0%,#E6F6F3 34%,#ECE8FB 68%,#FDEBF2 100%)", hline="rgba(15,26,46,.08)", heb="rgba(255,255,255,.75)", pillbg="#0F1A2E", pillfg="#FFFFFF",
     ),
     "dark": dict(
         ink="#F8FAFC", soft="rgba(203,213,225,.86)", surface="rgba(255,255,255,.045)",
@@ -106,6 +107,7 @@ _THEMES = {
         shadow="0 20px 60px rgba(0,0,0,.45)", shadowh="0 28px 70px rgba(59,130,246,.26)",
         chip="rgba(255,255,255,.08)", accent="#60A5FA", ok="#34D399",
         bandbg="linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015))",
+        teal="#2DD4BF", tealh="#5EEAD4", hbg="radial-gradient(700px 360px at 20% 0%,rgba(45,212,191,.22),transparent 65%),radial-gradient(700px 360px at 85% 10%,rgba(139,92,246,.22),transparent 65%),linear-gradient(180deg,#0B1220,#0E172B)", hline="rgba(255,255,255,.10)", heb="rgba(255,255,255,.07)", pillbg="#F8FAFC", pillfg="#0B1220",
     ),
 }
 
@@ -405,6 +407,72 @@ $$ .vsp-rights svg { color:#34D399; stroke:#34D399; }
   $$ .vsp-a { padding-left:1.3rem; }
   $$ .vsp-time { padding-left:1.8rem; }
 }
+
+/* ═════════ STYLE « NETLIFY » — surcouche (clair, aéré, pastilles, CTA teal) ═════════ */
+html body .stApp { --vsp-teal:@teal@; --vsp-tealh:@tealh@; --vsp-hbg:@hbg@; --vsp-hline:@hline@; --vsp-heb:@heb@; --vsp-pillbg:@pillbg@; --vsp-pillfg:@pillfg@; --vsp-gold:var(--vsp-teal); }
+/* Bannière pastel */
+$$ .vsp-hero, $$ .vsp-phero { background:var(--vsp-hbg); border:1px solid var(--vsp-hline); box-shadow:none; border-radius:28px; }
+$$ .vsp-hero::before, $$ .vsp-phero::before, $$ .vsp-hero::after { display:none; }
+$$ .vsp-orb { display:none; }
+$$ .vsp-hero { padding:clamp(2.6rem,6vw,4.8rem) clamp(1.2rem,5vw,4rem) clamp(5.2rem,9vw,6.6rem); text-align:center; }
+$$ .vsp-hero-grid { display:block; }
+$$ .vsp-hero-txt { text-align:center; }
+$$ .vsp-eyebrow { background:var(--vsp-heb); border:1px solid var(--vsp-hline); color:var(--vsp-ink) !important; backdrop-filter:blur(8px); }
+$$ .vsp-eyebrow svg { stroke:var(--vsp-teal); color:var(--vsp-teal); }
+$$ .vsp-h1, $$ .vsp-phero .h1 { color:var(--vsp-ink) !important; font-weight:800; letter-spacing:-.05em; line-height:1.03; font-size:clamp(2.3rem,6vw,4.6rem); }
+$$ .vsp-phero .h1 { font-size:clamp(2rem,5vw,3.7rem); }
+$$ .vsp-rot > span, $$ .vsp-h1 .vsp-grad, $$ .vsp-grad { background:linear-gradient(92deg,#00A99D,#6D5BE8 70%,#E0529C); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+$$ .vsp-sub, $$ .vsp-phero p.l { color:var(--vsp-soft) !important; max-width:680px; margin-left:auto; margin-right:auto; }
+$$ .vsp-trust { justify-content:center; border-top:none; padding-top:.4rem; }
+$$ .vsp-trust span { color:var(--vsp-soft) !important; }
+$$ .vsp-trust span b { color:var(--vsp-ink) !important; }
+$$ .vsp-trust svg, $$ .vsp-badges svg { stroke:var(--vsp-teal); color:var(--vsp-teal); }
+$$ .vsp-phero { padding:clamp(2.4rem,6vw,4.2rem) clamp(1.2rem,5vw,4rem); }
+$$ .vsp-phero .vsp-badges span, $$ .vsp-phero .vsp-rights span { background:var(--vsp-heb); border:1px solid var(--vsp-hline); color:var(--vsp-ink) !important; }
+$$ .vsp-phero .vsp-rights svg { stroke:var(--vsp-teal); color:var(--vsp-teal); }
+$$ .vsp-hstats div { background:var(--vsp-heb); border:1px solid var(--vsp-hline); }
+$$ .vsp-hstats b { color:var(--vsp-ink) !important; }
+$$ .vsp-hstats span { color:var(--vsp-soft) !important; }
+/* Boutons CTA : pilule teal pleine + pilule contour */
+.stApp [class*="st-key-vsp_cta"] { margin-top:-4.4rem !important; margin-bottom:1.2rem !important; }
+.stApp [class*="st-key-vsp_cta"] [data-testid="stColumn"] [data-testid="stHorizontalBlock"] { background:transparent !important; border:none !important; padding:0 !important; box-shadow:none !important; backdrop-filter:none !important; gap:.8rem !important; justify-content:center; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button, .stApp [class*="st-key-vsp_fin"] .stButton > button { border-radius:999px !important; min-height:50px !important; font-weight:800 !important; transition:transform .2s ease, background .2s ease !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button[data-testid="stBaseButton-primary"], .stApp [class*="st-key-vsp_fin"] .stButton > button[data-testid="stBaseButton-primary"] { background:var(--vsp-teal) !important; border:none !important; box-shadow:0 10px 26px rgba(0,169,157,.32) !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button[data-testid="stBaseButton-primary"]:hover, .stApp [class*="st-key-vsp_fin"] .stButton > button[data-testid="stBaseButton-primary"]:hover { background:var(--vsp-tealh) !important; transform:translateY(-1px); }
+.stApp [class*="st-key-vsp_cta"] .stButton > button[data-testid="stBaseButton-primary"] p, .stApp [class*="st-key-vsp_fin"] .stButton > button[data-testid="stBaseButton-primary"] p { color:#fff !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button:not([data-testid="stBaseButton-primary"]), .stApp [class*="st-key-vsp_fin"] .stButton > button:not([data-testid="stBaseButton-primary"]) { background:transparent !important; border:1.5px solid var(--vsp-ink) !important; box-shadow:none !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button:not([data-testid="stBaseButton-primary"]) p, .stApp [class*="st-key-vsp_fin"] .stButton > button:not([data-testid="stBaseButton-primary"]) p { color:var(--vsp-ink) !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button:not([data-testid="stBaseButton-primary"]):hover, .stApp [class*="st-key-vsp_fin"] .stButton > button:not([data-testid="stBaseButton-primary"]):hover { background:var(--vsp-ink) !important; }
+.stApp [class*="st-key-vsp_cta"] .stButton > button:not([data-testid="stBaseButton-primary"]):hover p, .stApp [class*="st-key-vsp_fin"] .stButton > button:not([data-testid="stBaseButton-primary"]):hover p { color:var(--vsp-pillfg) !important; }
+/* Sélecteur de pastilles + grande carte sombre « showcase » */
+$$ .vsp-pills { display:flex; justify-content:center; gap:.4rem; flex-wrap:wrap; margin:0 auto 1.1rem; padding:.3rem; width:fit-content; max-width:100%; border-radius:999px; background:var(--vsp-surface2); border:1px solid var(--vsp-line); }
+$$ .vsp-pills span { padding:.5rem 1.1rem; border-radius:999px; font-weight:700; font-size:.88rem; color:var(--vsp-soft) !important; }
+$$ .vsp-pills span.on { background:var(--vsp-pillbg); color:var(--vsp-pillfg) !important; }
+$$ .vsp-show { position:relative; overflow:hidden; border-radius:30px; padding:clamp(1.4rem,4vw,3rem) clamp(1rem,4vw,3rem); background:radial-gradient(520px 280px at 15% 0%,rgba(0,169,157,.35),transparent 65%),radial-gradient(520px 280px at 90% 100%,rgba(109,91,232,.32),transparent 65%),linear-gradient(160deg,#0A1020,#111B33); box-shadow:0 30px 70px rgba(10,16,32,.28); }
+$$ .vsp-show .vsp-stage { max-width:640px; margin:0 auto; }
+$$ .vsp-show .vsp-win { animation:none; }
+/* Titres de section sobres */
+$$ .vsp-k { color:var(--vsp-teal) !important; letter-spacing:.14em; }
+$$ .vsp-k::before { display:none; }
+$$ .vsp-h2 { font-size:clamp(1.8rem,3.8vw,2.8rem); letter-spacing:-.04em; }
+$$ .vsp-h2 em { background:none; -webkit-text-fill-color:var(--vsp-teal); color:var(--vsp-teal) !important; }
+/* Cartes plus plates */
+$$ .vsp-card { border-radius:18px; box-shadow:none; }
+$$ .vsp-card:hover { transform:translateY(-3px); box-shadow:var(--vsp-shadow); border-color:var(--vsp-teal); }
+$$ .vsp-card::after { display:none; }
+$$ .vsp-demo { border-radius:28px; box-shadow:none; }
+.stApp [class*="st-key-vsp_demo_tabs"] [role="radiogroup"] { background:var(--vsp-surface2); border:1px solid var(--vsp-line); border-radius:999px; padding:.3rem; width:fit-content; max-width:100%; margin:0 auto; }
+.stApp [class*="st-key-vsp_demo_tabs"] [data-testid="stRadioOption"], .stApp [class*="st-key-vsp_demo_tabs"] label[data-baseweb="radio"] { border-color:transparent !important; background:transparent !important; }
+.stApp [class*="st-key-vsp_demo_tabs"] [data-testid="stRadioOption"][data-selected="true"], .stApp [class*="st-key-vsp_demo_tabs"] label[data-baseweb="radio"]:has(input:checked) { background:var(--vsp-pillbg) !important; border-color:var(--vsp-pillbg) !important; }
+.stApp [class*="st-key-vsp_demo_tabs"] [data-testid="stRadioOption"][data-selected="true"] p, .stApp [class*="st-key-vsp_demo_tabs"] label[data-baseweb="radio"]:has(input:checked) p { color:var(--vsp-pillfg) !important; }
+/* CTA final : grande carte sombre arrondie */
+$$ .vsp-cta { border-radius:30px; }
+@media (max-width: 768px) {
+  .stApp [class*="st-key-vsp_cta"] { margin-top:.2rem !important; }
+  $$ .vsp-hero { padding-bottom:1.6rem; }
+  $$ .vsp-rot { margin-bottom:.2em; }
+  $$ .vsp-show { border-radius:22px; }
+}
 """
 
 
@@ -432,12 +500,11 @@ def _head(kicker: str, title: str, lead: str = "") -> None:
 # ═══════════════════════════════════════════════════════════════
 
 def _hero_home(prefix: str, compact: bool = False) -> None:
-    """Hero d'accueil + boutons d'action. `prefix` garantit des clés de boutons uniques."""
+    """Hero d'accueil (style Netlify) : bannière pastel, titre XXL, CTA, puis grande carte « showcase »."""
     sub = ("Collez un lien, obtenez en ~60 secondes un résumé structuré, des mots-clés, des questions, "
            "des flashcards, un quiz et des exports professionnels — en 4 langues.")
     _wrap(f"""
     <section class="vsp-hero">
-      <span class="vsp-orb a"></span><span class="vsp-orb b"></span><span class="vsp-orb c"></span>
       <div class="vsp-hero-grid">
         <div class="vsp-hero-txt">
           <div class="vsp-eyebrow"><span class="vsp-dot"></span>{ic("spark", 13)} VideoScribe AI — Nouvelle génération</div>
@@ -450,16 +517,6 @@ def _hero_home(prefix: str, compact: bool = False) -> None:
             <span>{ic("check", 14)} <b>3 analyses/jour</b> offertes</span>
             <span>{ic("check", 14)} <b>RGPD</b> — données jamais revendues</span>
           </div>
-        </div>
-        <div class="vsp-stage">
-          <span class="vsp-fchip a">{ic("check", 13)} Résumé prêt en 59 s</span>
-          <div class="vsp-win">
-            <div class="vsp-win-head"><div class="vsp-dots"><i></i><i></i><i></i></div><div class="vsp-url">videoscribe.ai/studio</div></div>
-            <div class="vsp-row">{_ico("link", "blue", 15, "sm")}<div class="t"><b>youtube.com/watch?v=dQw4…</b><small>Vidéo détectée — 12 min</small></div><span class="ok">OK</span></div>
-            <div class="vsp-row">{_ico("cpu", "green", 15, "sm")}<div class="t"><b>Résumé IA en cours…</b><small>Modèle BART-large — 7 sections</small><div class="vsp-bar"><i></i></div></div><span class="ok">59 s</span></div>
-            <div class="vsp-row">{_ico("download", "gold", 15, "sm")}<div class="t"><b>Export prêt</b><small>PDF · Markdown · Anki · Obsidian</small></div><span class="ok">✓</span></div>
-          </div>
-          <span class="vsp-fchip b">{ic("award", 13)} Quiz généré : 4 questions</span>
         </div>
       </div>
     </section>""")
@@ -474,6 +531,21 @@ def _hero_home(prefix: str, compact: bool = False) -> None:
             with _b2:
                 if st.button("Voir la démo", use_container_width=True, key=f"{prefix}_demo"):
                     st.session_state.scroll_demo = True; st.rerun()
+
+    _wrap(f"""
+    <div class="vsp-pills"><span class="on">Résumé</span><span>Quiz</span><span>Flashcards</span><span>Exports</span></div>
+    <section class="vsp-show">
+      <div class="vsp-stage">
+        <span class="vsp-fchip a">{ic("check", 13)} Résumé prêt en 59 s</span>
+        <div class="vsp-win">
+          <div class="vsp-win-head"><div class="vsp-dots"><i></i><i></i><i></i></div><div class="vsp-url">videoscribe.ai/studio</div></div>
+          <div class="vsp-row">{_ico("link", "blue", 15, "sm")}<div class="t"><b>youtube.com/watch?v=dQw4…</b><small>Vidéo détectée — 12 min</small></div><span class="ok">OK</span></div>
+          <div class="vsp-row">{_ico("cpu", "green", 15, "sm")}<div class="t"><b>Résumé IA en cours…</b><small>Modèle BART-large — 7 sections</small><div class="vsp-bar"><i></i></div></div><span class="ok">59 s</span></div>
+          <div class="vsp-row">{_ico("download", "gold", 15, "sm")}<div class="t"><b>Export prêt</b><small>PDF · Markdown · Anki · Obsidian</small></div><span class="ok">✓</span></div>
+        </div>
+        <span class="vsp-fchip b">{ic("award", 13)} Quiz généré : 4 questions</span>
+      </div>
+    </section>""")
 
 
 def _marquee() -> None:
@@ -663,15 +735,16 @@ def _final_cta(register_key: str, second_label: str, second_key: str, second_pag
     b = "".join(f"<span>{ic('check', 14)} {x}</span>" for x in badges)
     _wrap(f'<div class="vsp-cta rv"><h3>{title}</h3><p>{text}</p><div class="vsp-badges">{b}</div></div>')
     _spacer(.6)
-    _c1, _c2, _c3 = st.columns([1, 1.4, 1])
-    with _c2:
-        _b1, _b2 = st.columns(2)
-        with _b1:
-            if st.button(f"{T('register')} →", type="primary", use_container_width=True, key=register_key):
-                st.session_state.page = "register"; st.rerun()
-        with _b2:
-            if st.button(second_label, use_container_width=True, key=second_key):
-                st.session_state.page = second_page; st.rerun()
+    with _keyed_container("vsp_fin_" + register_key):
+        _c1, _c2, _c3 = st.columns([1, 1.4, 1])
+        with _c2:
+            _b1, _b2 = st.columns(2)
+            with _b1:
+                if st.button(f"{T('register')} →", type="primary", use_container_width=True, key=register_key):
+                    st.session_state.page = "register"; st.rerun()
+            with _b2:
+                if st.button(second_label, use_container_width=True, key=second_key):
+                    st.session_state.page = second_page; st.rerun()
 
 
 def _page_hero(icon_name: str, kicker: str, title: str, lead: str, extra: str = "") -> None:
