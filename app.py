@@ -47,8 +47,14 @@ from src.ui.components import ic, STARS, logo_html, LOGO_FILE, _ICONS, _STAR, ge
 # ═══════════════ CSS — BASE + APP ═══════════════
 # ⚠️ Extrait dans src/ui/css.py
 from src.ui.css import BASE_CSS, APP_CSS, custom_css, shade
-st.markdown(BASE_CSS, unsafe_allow_html=True)
-st.markdown(APP_CSS, unsafe_allow_html=True)
+@st.cache_data(show_spinner=False)
+def _static_css() -> str:
+    """CSS statique (BASE + APP) : commentaires et indentation retirés, calculé UNE fois par processus (envoi plus léger à chaque clic)."""
+    def _m(c: str) -> str:
+        c = re.sub(r"/\*.*?\*/", "", c, flags=re.S)
+        return "\n".join(l.strip() for l in c.splitlines() if l.strip())
+    return _m(BASE_CSS) + "\n" + _m(APP_CSS)
+st.markdown(_static_css(), unsafe_allow_html=True)
 # ═══════════════ CORRECTIONS QUALITÉ ═══════════════
 # ⚠️ Extrait dans src/ui/utils.py
 from src.ui.utils import (
@@ -274,6 +280,12 @@ for key, default in {"user": None, "role": None, "theme": _theme_default, "resul
     if key not in st.session_state: st.session_state[key] = default
 
 apply_theme(st.session_state.theme)
+
+# ── Attente des cookies AVANT d'envoyer le moindre CSS / composant ──
+# (avant : chaque tour d'attente renvoyait ~100 Ko de CSS + loader + scripts, puis tout était recalculé → page « cassée » 1-4 s au chargement)
+if (st.session_state.user is None and not st.session_state.get("_logged_out") and cookies_pending()):
+    st.markdown("<div style='padding:32vh 0;text-align:center;opacity:.65;font-family:sans-serif'>Chargement…</div>", unsafe_allow_html=True)
+    time.sleep(0.4); st.rerun()
 
 
 # ═══════════════ CSS DYNAMIQUE — Thème sombre FORCÉ ═══════════════
@@ -658,12 +670,20 @@ if st.session_state.user is None:
         st.query_params["page"] = _gpage
         st.session_state.last_query_page = _gpage
     except Exception: pass
-    if _gpage == "login": render_login(); st.stop()
-    if _gpage == "register": render_register_page(); st.stop()
-    if _gpage == "about": render_about(); st.stop()
-    if _gpage == "contact": render_contact(); st.stop()
-    if _gpage == "premium": render_premium(); st.stop()
-    render_landing(); st.stop()
+    def _pnav():
+        # Barre du bas (mobile) rendue EN DERNIER : elle est en position:fixed, donc invisible à l'écran une fois stylée,
+        # mais pendant le chargement (CSS markdown chargé en différé) elle reste tout en bas de la page au lieu de s'afficher en haut.
+        try:
+            from src.ui.public_bottom_nav import render_public_bottom_nav
+            render_public_bottom_nav()
+        except Exception:
+            pass
+    if _gpage == "login": render_login(); _pnav(); st.stop()
+    if _gpage == "register": render_register_page(); _pnav(); st.stop()
+    if _gpage == "about": render_about(); _pnav(); st.stop()
+    if _gpage == "contact": render_contact(); _pnav(); st.stop()
+    if _gpage == "premium": render_premium(); _pnav(); st.stop()
+    render_landing(); _pnav(); st.stop()
 
 # ═══════════════ SIDEBAR ═══════════════
 user = st.session_state.user; role = st.session_state.get("role", "client"); is_guest = role == "visiteur"
