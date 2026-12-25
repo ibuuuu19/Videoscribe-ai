@@ -187,6 +187,21 @@ _CSS = """
   .st-key-so_wrap [class*="st-key-pc_"] > [data-testid="stLayoutWrapper"] { margin-top:1rem; margin-left:0; width:100%; }
   .st-key-so_wrap [class*="st-key-pa_"] { margin-left: 0; width: 100%; justify-content: space-between !important; }
 }
+
+/* Icônes de la barre d'actions : plus grandes et plus faciles à toucher */
+.st-key-so_wrap [class*="st-key-pa_"] [data-testid="stIconMaterial"],
+.st-key-so_wrap [class*="st-key-pa_"] button svg { font-size:1.7rem !important; width:1.7rem !important; height:1.7rem !important; }
+.st-key-so_wrap [class*="st-key-pa_"] button { min-height:2.6rem !important; padding:.2rem .7rem !important; gap:.35rem !important; }
+.st-key-so_wrap [class*="st-key-pa_"] button p { font-size:1.02rem !important; font-weight:600 !important; }
+.st-key-so_wrap [class*="st-key-tools_"] [data-testid="stPopover"] button { min-height:2.6rem !important; padding:.2rem .6rem !important; }
+.st-key-so_wrap [class*="st-key-tools_"] [data-testid="stIconMaterial"] { font-size:1.7rem !important; width:1.7rem !important; height:1.7rem !important; }
+.st-key-so_wrap .vsx-views { font-size:.95rem; }
+@media (max-width: 640px) {
+  .st-key-so_wrap [class*="st-key-pa_"] [data-testid="stIconMaterial"], .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stIconMaterial"] { font-size:1.7rem !important; width:1.7rem !important; height:1.7rem !important; }
+  .st-key-so_wrap [class*="st-key-pa_"] button, .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stPopover"] button { padding:.2rem .3rem !important; min-height:2.8rem !important; }
+  .st-key-so_wrap [class*="st-key-pa_"] .vsx-views { font-size:.85rem; }
+  .st-key-so_wrap [class*="st-key-pa_"] button p { font-size:1rem !important; }
+}
 </style>
 """
 
