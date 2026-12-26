@@ -334,6 +334,11 @@ def render_studio_page():
     for _k, _v in {"surface": _a_surface, "border": _a_border, "soft": _a_soft, "nav": _a_nav, "acc": _a_accent, "accd": _a_accent_dark}.items():
         _mcss = _mcss.replace(f"@{_k}@", _v)
     st.markdown(_mcss, unsafe_allow_html=True)
+    try:
+        from src.pages.studio_netlify import netlify_css   # style Netlify (surcouche CSS uniquement)
+        st.markdown(netlify_css(), unsafe_allow_html=True)
+    except Exception as _e:
+        print(f"[studio_netlify] ignoré ({type(_e).__name__}: {_e})", flush=True)
 
     if st.session_state.get("studio_panel_open", True):
         left_col, studio_col = st.columns([1.62, .88], gap="large")

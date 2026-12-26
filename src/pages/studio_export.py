@@ -24,41 +24,40 @@ _PLAN = {0: "Gratuit", 1: "Basique", 2: "Premium", 3: "Premium+"}
 
 _CSS = """
 <style>
-@P@[class*="st-key-vxc_"] { position:relative; background:@surface@ !important; border:1px solid @line@ !important; border-radius:20px !important;
-  padding:1.05rem 1.1rem 1.1rem !important; gap:.8rem !important; box-shadow:@shadow@ !important; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; overflow:hidden; }
-@P@[class*="st-key-vxc_"]::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; background:linear-gradient(90deg,@acc@,@acc2@); opacity:.9; }
+@P@[class*="st-key-vxc_"] { position:relative; background:@surface@ !important; border:1px solid @line@ !important; border-radius:18px !important;
+  padding:1.05rem 1.1rem 1.1rem !important; gap:.8rem !important; box-shadow:none !important; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; overflow:hidden; }
+@P@[class*="st-key-vxc_"]::before { display:none; }
 @P@[class*="st-key-vxc_"]:hover { transform:translateY(-2px); border-color:@acc@ !important; }
 @P@[class*="st-key-vxc_l_"] { opacity:.96; }
 @P@[class*="st-key-vxc_l_"]::before { background:linear-gradient(90deg,#94A3B8,#CBD5E1); }
 @P@[class*="st-key-vxc_l_"]:hover { transform:none; border-color:@line@ !important; }
 @P@[class*="st-key-vxc_"] .stDownloadButton > button,
-@P@[class*="st-key-vxc_"] .stButton > button { width:100% !important; min-height:44px !important; border-radius:13px !important; font-weight:700 !important; font-size:.88rem !important; letter-spacing:.01em; }
-@P@[class*="st-key-vxc_"] .stDownloadButton > button { background:linear-gradient(135deg,@acc@,@acc2@) !important; color:#fff !important; border:0 !important; box-shadow:0 8px 20px rgba(30,70,140,.22) !important; }
-@P@[class*="st-key-vxc_"] .stDownloadButton > button:hover { filter:brightness(1.07); transform:translateY(-1px); }
+@P@[class*="st-key-vxc_"] .stButton > button { width:100% !important; min-height:44px !important; border-radius:999px !important; font-weight:700 !important; font-size:.88rem !important; letter-spacing:.01em; }
+@P@[class*="st-key-vxc_"] .stDownloadButton > button { background:@acc@ !important; color:@ctafg@ !important; border:0 !important; box-shadow:0 8px 20px rgba(0,169,157,.26) !important; }
+@P@[class*="st-key-vxc_"] .stDownloadButton > button p { color:@ctafg@ !important; }
+@P@[class*="st-key-vxc_"] .stDownloadButton > button:hover { background:@acc2@ !important; transform:translateY(-1px); }
 @P@[class*="st-key-vxc_"] .stButton > button { background:transparent !important; color:@ink@ !important; border:1.5px solid @line@ !important; box-shadow:none !important; }
 @P@[class*="st-key-vxc_"] .stButton > button:hover { border-color:@acc@ !important; color:@acc@ !important; }
-@P@[class*="st-key-vxc_"] .stButton > button[kind="primary"] { background:linear-gradient(135deg,@acc@,@acc2@) !important; color:#fff !important; border:0 !important; }
+@P@[class*="st-key-vxc_"] .stButton > button[kind="primary"] { background:@acc@ !important; color:@ctafg@ !important; border:0 !important; }
 @P@[class*="st-key-vxc_l_"] .stButton > button { background:@surface2@ !important; color:@soft@ !important; border:1px dashed @line@ !important; }
 @P@.st-key-vx_maint .stButton > button { min-height:40px !important; border-radius:12px !important; background:transparent !important; color:@soft@ !important; border:1px solid @line@ !important; box-shadow:none !important; font-weight:600 !important; font-size:.83rem !important; }
 @P@.st-key-vx_maint .stButton > button:hover { color:@ink@ !important; border-color:@acc@ !important; }
 @P@.st-key-vx_maint .stButton > button:hover p { color:@ink@ !important; }
-html body .stApp .vx-hero { position:relative; overflow:hidden; border-radius:24px; padding:1.5rem 1.6rem; margin:.2rem 0 1.2rem; color:#fff;
-  background:radial-gradient(520px 260px at 88% -10%, rgba(255,255,255,.20), transparent 60%), linear-gradient(135deg,@acc2@,@acc@ 62%, #10B981 140%); box-shadow:0 22px 50px rgba(30,70,140,.28); }
-html body .stApp .vx-hero::after { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px); background-size:34px 34px; mask-image:radial-gradient(ellipse at 100% 0%,#000 0%,transparent 70%); -webkit-mask-image:radial-gradient(ellipse at 100% 0%,#000 0%,transparent 70%); pointer-events:none; }
-html body .stApp .vx-hero > * { position:relative; z-index:1; }
+html body .stApp .vx-hero { position:relative; overflow:hidden; border-radius:24px; padding:1.6rem 1.7rem; margin:.2rem 0 1.2rem; color:@ink@; background:@hbg@; border:1px solid @line@; box-shadow:none; }
 html body .stApp .vx-hero .row { display:flex; align-items:center; gap:14px; }
-html body .stApp .vx-hero .ico { width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.30); flex:none; }
-html body .stApp .vx-hero .t { font-family:'Sora',sans-serif; font-weight:800; font-size:1.45rem; letter-spacing:-.025em; line-height:1.15; color:#fff !important; }
-html body .stApp .vx-hero .s { margin-top:.25rem; font-size:.92rem; color:rgba(255,255,255,.86) !important; line-height:1.55; }
+html body .stApp .vx-hero .ico { width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:@acc@; color:@ctafg@; flex:none; }
+html body .stApp .vx-hero .t { font-family:'Sora',sans-serif; font-weight:800; font-size:1.6rem; letter-spacing:-.04em; line-height:1.12; color:@ink@ !important; }
+html body .stApp .vx-hero .s { margin-top:.25rem; font-size:.92rem; color:@soft@ !important; line-height:1.55; }
 html body .stApp .vx-hero .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:1rem; }
-html body .stApp .vx-chip { display:inline-flex; align-items:center; gap:6px; padding:.32rem .75rem; border-radius:999px; font-size:.74rem; font-weight:700; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff !important; backdrop-filter:blur(6px); }
+html body .stApp .vx-chip { display:inline-flex; align-items:center; gap:6px; padding:.32rem .75rem; border-radius:999px; font-size:.74rem; font-weight:700; background:@surface@; border:1px solid @line@; color:@ink@ !important; }
+html body .stApp .vx-chip svg { stroke:@acc@; color:@acc@; }
 html body .stApp .vx-sec { display:flex; align-items:center; gap:12px; margin:1.5rem 0 .75rem; }
 html body .stApp .vx-sec b { font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:@soft@ !important; font-weight:800; white-space:nowrap; }
 html body .stApp .vx-sec i { flex:1; height:1px; background:@line@; }
 html body .stApp .vx-sec small { font-size:.74rem; color:@soft@ !important; white-space:nowrap; }
 /* padding-bottom:1rem compense le margin-bottom:-1rem que Streamlit applique à tout bloc markdown */
 html body .stApp .vx-head { display:flex; align-items:flex-start; gap:12px; padding-bottom:1rem; }
-html body .stApp .vx-ico { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex:none; color:#fff; background:linear-gradient(135deg,@acc@,@acc2@); box-shadow:0 8px 18px rgba(30,70,140,.25); }
+html body .stApp .vx-ico { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; color:#fff; background:@acc@; color:@ctafg@; box-shadow:none; }
 html body .stApp .vx-lock .vx-ico { background:linear-gradient(135deg,#94A3B8,#64748B); box-shadow:none; }
 html body .stApp .vx-ttl { font-weight:800; font-size:1rem; color:@ink@ !important; line-height:1.25; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 html body .stApp .vx-desc { min-height:2.5em; margin-top:.25rem; font-size:.82rem; color:@soft@ !important; line-height:1.55; }
@@ -85,9 +84,13 @@ def _keyed(key: str):
 
 def _inject_css() -> None:
     t = theme_tokens()
+    light = st.session_state.get("theme", "light") == "light"
+    teal, tealh = ("#00A99D", "#008F85") if light else ("#2DD4BF", "#5EEAD4")
     css = _CSS.replace("@P@", _P)
-    for k, v in {"acc": t["acc"], "acc2": t["acc_dark"], "ink": t["ink"], "soft": t["soft"], "surface": t["surface"],
-                 "surface2": t["surface2"], "line": t["line"], "shadow": t["shadow"]}.items():
+    for k, v in {"acc": teal, "acc2": tealh, "ink": t["ink"], "soft": t["soft"], "surface": t["surface"],
+                 "surface2": t["surface2"], "line": t["line"], "shadow": "none",
+                 "hbg": ("linear-gradient(180deg,#FFFFFF 0%,#E6F6F3 34%,#ECE8FB 68%,#FDEBF2 100%)" if light else "radial-gradient(600px 300px at 20% 0%,rgba(45,212,191,.20),transparent 65%),radial-gradient(600px 300px at 90% 10%,rgba(139,92,246,.20),transparent 65%),linear-gradient(180deg,#0B1220,#0E172B)"),
+                 "pillbg": "#0F1A2E" if light else "#F8FAFC", "pillfg": "#FFFFFF" if light else "#0B1220", "ctafg": "#FFFFFF" if light else "#06201D"}.items():
         css = css.replace(f"@{k}@", v)
     st.markdown(css, unsafe_allow_html=True)
 
@@ -227,7 +230,7 @@ def render_export_tab(data: dict, user: str, tier: int) -> None:
                 if st.button("🎬 Générer la présentation", key="studio_gen_pres", use_container_width=True,
                              type="primary" if not st.session_state.get(pres_key) else "secondary"):
                     with st.spinner("Génération des slides…"):
-                        st.session_state[pres_key] = export_presentation(data, accent=theme_tokens()["acc"], theme=st.session_state.get("theme", "light"))
+                        st.session_state[pres_key] = export_presentation(data, accent="#00A99D", theme=st.session_state.get("theme", "light"))
                 if st.session_state.get(pres_key):
                     st.download_button(f"💾 {T('dl_presentation')}", st.session_state[pres_key].encode("utf-8"),
                                        file_name=f"presentation_{vid}.html", mime="text/html", use_container_width=True, key="vx_dl_pres")
