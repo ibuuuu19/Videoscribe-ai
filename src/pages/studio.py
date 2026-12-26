@@ -618,7 +618,7 @@ def render_studio_page():
             else: _render_lock("TL;DR avancé", "Disponible à partir du plan Premium.")
             if keywords:
                 st.markdown(f"### {T('res_kw')}")
-                st.markdown(" ".join([f'<span class="vs-keyword">{_html.escape(str(kw))} <small>{score_kw}</small></span>' for kw, score_kw in keywords]), unsafe_allow_html=True)
+                st.markdown(" ".join([f'<span class="vs-keyword">{_html.escape(str(kw))} <small>{score_kw}</small></span>' for kw, score_kw in [((k[0], k[1]) if isinstance(k, (list, tuple)) and len(k) > 1 else ((k[0], "") if isinstance(k, (list, tuple)) and k else (k, ""))) for k in (keywords or [])]]), unsafe_allow_html=True)
             if data.get("questions"):
                 st.markdown(f"### {T('res_q')}")
                 for q in data["questions"]: st.markdown(f'<div class="q-item">{_html.escape(q)}</div>', unsafe_allow_html=True)
