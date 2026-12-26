@@ -67,42 +67,19 @@ def premium_progress_bar(progress: float, text: str = "", height: int = 12):
     """
     progress = max(0.0, min(1.0, progress))
     percent = int(progress * 100)
+    light = st.session_state.get("theme", "light") == "light"
+    track = "rgba(15,26,46,.08)" if light else "rgba(255,255,255,.10)"
+    soft = "#4A5A7A" if light else "rgba(203,213,225,.85)"
+    teal = "#00A99D" if light else "#2DD4BF"
 
     st.markdown(f"""
-    <div style="
-        position: relative;
-        width: 100%;
-        height: {height}px;
-        background: rgba(255,255,255,.06);
-        border: 1px solid rgba(255,255,255,.10);
-        border-radius: 999px;
-        overflow: hidden;
-        box-shadow: inset 0 1px 2px rgba(0,0,0,.20);
-        margin: .6rem 0;
-    ">
-        <div style="
-            position: absolute;
-            top: 0; left: 0;
-            height: 100%;
-            width: {percent}%;
-            background: linear-gradient(90deg, #2E6DB4, #4C9AFF, #D4AF37);
-            background-size: 200% 100%;
-            border-radius: 999px;
-            box-shadow: 0 0 12px rgba(76,154,255,.55);
-            animation: shimmer 2.5s linear infinite;
-            transition: width .4s ease;
-        "></div>
+    <div style="position:relative;width:100%;height:{height}px;background:{track};border-radius:999px;overflow:hidden;margin:.6rem 0;">
+        <div style="position:absolute;top:0;left:0;height:100%;width:{percent}%;background:linear-gradient(90deg,{teal},#6D5BE8,#E0529C);
+            background-size:200% 100%;border-radius:999px;animation:shimmer 2.5s linear infinite;transition:width .4s ease;"></div>
     </div>
-    <div style="
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: .85rem;
-        color: rgba(203,213,225,.85);
-        margin-top: .25rem;
-    ">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:{soft};margin-top:.25rem;">
         <span>{text}</span>
-        <span style="font-weight: 700; color: #D4AF37;">{percent}%</span>
+        <span style="font-weight:800;color:{teal};">{percent}%</span>
     </div>
     <style>
         @keyframes shimmer {{

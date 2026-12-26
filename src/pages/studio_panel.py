@@ -58,7 +58,9 @@ def _css(tier: int = 3) -> None:
     tile = "#F4F7FC" if light else "rgba(255,255,255,.055)"
     tile_h = "#EAF1FB" if light else "rgba(255,255,255,.09)"
     panel = "#FFFFFF" if light else "rgba(255,255,255,.035)"
-    acc = t["acc"]
+    acc = "#00A99D" if light else "#2DD4BF"          # teal Netlify
+    ink_pill = "#0F1A2E" if light else "#F8FAFC"
+    pill_fg = "#FFFFFF" if light else "#0B1220"
     r = []
     for key, (icon, col) in _TILES.items():
         r.append(f'html body .stApp .st-key-{key} button::before{{content:"";position:absolute;left:14px;top:14px;width:24px;height:24px;'
@@ -73,15 +75,15 @@ def _css(tier: int = 3) -> None:
         r.append(f'html body .stApp .st-key-{k} button{{opacity:.5;}}html body .stApp .st-key-{k} button::before{{filter:grayscale(.9);}}')
     css = f"""<style>
 {chr(10).join(r)}
-{_P}.st-key-sp_panel {{ background:{panel} !important; border:1px solid {t["line"]} !important; border-radius:26px !important; padding:1.05rem 1.05rem 1.2rem !important;
-  gap:.2rem !important; box-shadow:{t["shadow"]} !important; }}
+{_P}.st-key-sp_panel {{ background:{panel} !important; border:1px solid {t["line"]} !important; border-radius:24px !important; padding:1.05rem 1.05rem 1.2rem !important;
+  gap:.2rem !important; box-shadow:none !important; }}
 html body .stApp .sp-head {{ display:flex; align-items:center; gap:13px; padding-bottom:1rem; }}
 html body .stApp .sp-logo {{ width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; flex:none; color:#fff;
-  background:linear-gradient(135deg,{acc},{t["acc_dark"]}); box-shadow:0 10px 24px color-mix(in srgb,{acc} 40%,transparent); }}
+  background:{acc}; color:{"#fff" if light else "#06201D"}; box-shadow:none; }}
 html body .stApp .sp-t {{ font-family:'Sora',sans-serif; font-weight:800; font-size:1.12rem; letter-spacing:-.02em; color:{t["ink"]} !important; display:flex; align-items:center; gap:9px; flex-wrap:wrap; line-height:1.2; }}
 html body .stApp .sp-s {{ font-size:.8rem; color:{t["soft"]} !important; margin-top:.15rem; }}
 html body .stApp .sp-plan {{ font-size:.62rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; padding:.18rem .55rem; border-radius:999px;
-  background:linear-gradient(135deg,#F5D27A,#D4AF37); color:#3A2A00 !important; }}
+  background:{ink_pill}; color:{pill_fg} !important; }}
 html body .stApp .sp-lab {{ display:flex; align-items:center; gap:10px; margin:1.15rem 0 .6rem; font-size:.68rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:{t["soft"]} !important; }}
 html body .stApp .sp-lab::after {{ content:""; flex:1; height:1px; background:{t["line"]}; }}
 html body .stApp .sp-note {{ display:flex; gap:9px; align-items:flex-start; margin-top:1.15rem; padding:.8rem .9rem; border-radius:16px; background:{tile}; font-size:.78rem; line-height:1.5; color:{t["soft"]} !important; }}
@@ -92,14 +94,14 @@ html body .stApp .sp-collapsed {{ display:flex; align-items:center; gap:9px; pad
 {_P}.st-key-spg_one {{ grid-template-columns:1fr; }}
 {_P}.st-key-spg_lang {{ grid-template-columns:repeat(4,1fr); gap:.45rem !important; }}
 /* — tuile — */
-html body .stApp [class*="st-key-sp_"] button, html body .stApp [class*="st-key-spl_"] button {{ position:relative; width:100% !important; min-height:92px !important; border-radius:18px !important;
+html body .stApp [class*="st-key-sp_"] button, html body .stApp [class*="st-key-spl_"] button {{ position:relative; width:100% !important; min-height:92px !important; border-radius:16px !important;
   padding:46px 10px 12px 14px !important; justify-content:flex-start !important; align-items:flex-end !important; text-align:left !important; background:{tile} !important; color:{t["ink"]} !important;
   border:1.5px solid transparent !important; box-shadow:none !important; font-weight:650 !important; transition:background .18s ease, border-color .18s ease, transform .18s ease !important; }}
 html body .stApp [class*="st-key-sp_"] button p, html body .stApp [class*="st-key-spl_"] button p {{ font-size:.82rem !important; font-weight:650 !important; line-height:1.25 !important; text-align:left !important; margin:0 !important; color:inherit !important; }}
 html body .stApp [class*="st-key-sp_"] button:hover {{ background:{tile_h} !important; transform:translateY(-1px); }}
 html body .stApp [class*="st-key-sp_"] button[kind="primary"] {{ background:color-mix(in srgb,{acc} 13%,{tile}) !important; border-color:{acc} !important; color:{t["ink"]} !important; }}
 html body .stApp [class*="st-key-sp_"] button[kind="primary"]::after {{ content:"✓"; position:absolute; right:11px; top:12px; width:20px; height:20px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; background:{acc}; color:#fff; font-size:.7rem; font-weight:900; }}
+  display:flex; align-items:center; justify-content:center; background:{acc}; color:{"#fff" if light else "#06201D"}; font-size:.7rem; font-weight:900; }}
 {_P}.st-key-spg_one [class*="st-key-sp_"] button {{ min-height:62px !important; padding:0 44px 0 52px !important; align-items:center !important; }}
 html body .stApp .st-key-spg_one button::before {{ top:50% !important; margin-top:-12px; }}
 html body .stApp .st-key-spg_one button[kind="primary"]::after {{ top:50%; margin-top:-10px; }}
@@ -107,14 +109,15 @@ html body .stApp .st-key-spg_one button[kind="primary"]::after {{ top:50%; margi
 html body .stApp [class*="st-key-spl_"] button {{ opacity:.78; border:1.5px dashed {t["line"]} !important; }}
 html body .stApp [class*="st-key-spl_"] button::before {{ filter:grayscale(.85); opacity:.75; }}
 html body .stApp [class*="st-key-spl_"] button::after {{ content:"Premium+"; position:absolute; right:10px; top:9px; font-size:.54rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
-  padding:.14rem .42rem; border-radius:999px; background:linear-gradient(135deg,#F5D27A,#D4AF37); color:#3A2A00; }}
+  padding:.14rem .42rem; border-radius:999px; background:{ink_pill}; color:{pill_fg}; }}
 html body .stApp .st-key-spl_deep button::after {{ content:"Premium"; }}
 /* — langues — */
 html body .stApp [class*="st-key-sp_lg_"] button {{ min-height:46px !important; padding:0 !important; justify-content:center !important; align-items:center !important; border-radius:14px !important; }}
 html body .stApp [class*="st-key-sp_lg_"] button::before {{ display:none; }}
 html body .stApp [class*="st-key-sp_lg_"] button p {{ text-align:center !important; font-weight:800 !important; letter-spacing:.04em; }}
 html body .stApp [class*="st-key-sp_lg_"] button[kind="primary"]::after {{ display:none; }}
-html body .stApp [class*="st-key-sp_lg_"] button[kind="primary"] {{ background:linear-gradient(135deg,{acc},{t["acc_dark"]}) !important; color:#fff !important; }}
+html body .stApp [class*="st-key-sp_lg_"] button[kind="primary"] {{ background:{ink_pill} !important; color:{pill_fg} !important; }}
+html body .stApp [class*="st-key-sp_lg_"] button {{ border-radius:999px !important; }}
 /* — bouton de repli (icône) — */
 html body .stApp .st-key-studio_panel_toggle button {{ width:42px !important; min-height:42px !important; height:42px !important; padding:0 !important; border-radius:13px !important;
   background:{tile} !important; border:1px solid {t["line"]} !important; box-shadow:none !important; position:relative; }}
@@ -130,7 +133,7 @@ html body .stApp .st-key-studio_panel_toggle button:hover::before {{ background:
 html body .stApp .st-key-sp_qty label p, html body .stApp .st-key-sp_qty [data-testid="stWidgetLabel"] p {{ color:{t["ink"]} !important; font-weight:650 !important; font-size:.84rem !important; }}
 /* — rail repliée (icônes seules) — */
 {_P}.st-key-sr_rail {{ background:{panel} !important; border:1px solid {t["line"]} !important; border-radius:22px !important; padding:.55rem .35rem !important; gap:.35rem !important;
-  align-items:center; box-shadow:{t["shadow"]} !important; position:sticky; top:4.5rem; }}
+  align-items:center; box-shadow:none !important; position:sticky; top:4.5rem; }}
 {_P}.st-key-sr_rail > [data-testid="stElementContainer"] {{ width:100% !important; margin:0 !important; display:flex; justify-content:center; }}
 html body .stApp [class*="st-key-sr_"] button {{ position:relative; width:44px !important; min-width:44px !important; height:44px !important; min-height:44px !important; padding:0 !important; border-radius:14px !important;
   background:transparent !important; border:1.5px solid transparent !important; box-shadow:none !important; transition:background .15s ease, transform .15s ease !important; }}
