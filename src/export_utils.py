@@ -34,6 +34,23 @@ _REPLACEMENTS = {
     "\u00a0": " ", "\u200b": "",
 }
 
+def _kw_pairs(data):
+    """Mots-clés normalisés en (mot, score) : accepte couples, triplets, chaînes seules."""
+    out = []
+    for k in (data.get("keywords") or []):
+        if isinstance(k, (list, tuple)):
+            if not k:
+                continue
+            out.append((str(k[0]), k[1] if len(k) > 1 else ""))
+        else:
+            out.append((str(k), ""))
+    return out
+
+
+def _fmt_score(score):
+    return f" _(score: {score})_" if score != "" else ""
+
+
 def _clean(text):
     for k, v in _REPLACEMENTS.items():
         text = text.replace(k, v)
@@ -76,10 +93,10 @@ def export_to_markdown(data, filename):
         f.write("## 📝 Résumé\n\n")
         for i, note in enumerate(data["notes"], 1):
             f.write(f"{i}. {note}\n\n")
-        if data.get("keywords"):
+        if _kw_pairs(data):
             f.write("## 🔑 Mots-clés\n\n")
-            for kw, score in data["keywords"]:
-                f.write(f"- **{kw}** _(score: {score})_\n")
+            for kw, score in _kw_pairs(data):
+                f.write(f"- **{kw}**{_fmt_score(score)}\n")
             f.write("\n")
         if data.get("questions"):
             f.write("## ❓ Questions à explorer\n\n")
@@ -109,11 +126,11 @@ def export_to_pdf(data, filename):
         pdf.ln(1)
 
     # ----- Mots-clés -----
-    if data.get("keywords"):
+    if _kw_pairs(data):
         pdf.ln(3)
         pdf.put("Mots-cles", 14, bold=True, color=(18, 36, 74))
-        for kw, score in data["keywords"]:
-            pdf.put(f"- {kw} (score: {score})", 11)
+        for kw, score in _kw_pairs(data):
+            pdf.put(f"- {kw}" + (f" (score: {score})" if score != "" else ""), 11)
 
     # ----- Questions -----
     if data.get("questions"):
@@ -128,7 +145,7 @@ def export_to_pdf(data, filename):
 
 
 def export_to_obsidian(data, filename):
-    kws = data.get("keywords", [])
+    kws = _kw_pairs(data)
     front = ["---", f'title: "{data["title"]}"', f"source: {data['url']}",
              f"date: {data['date']}",
              "tags: [youtube, resume" +
@@ -150,9 +167,9 @@ def export_to_notion(data, filename):
              f"**Date** : {data['date']}", "", "## 📝 Résumé structuré", ""]
     for i, n in enumerate(data["notes"], 1):
         lines.append(f"{i}. {n}")
-    if data.get("keywords"):
+    if _kw_pairs(data):
         lines += ["", "## 🔑 Mots-clés", ""]
-        lines += [f"- {k} ({s})" for k, s in data["keywords"]]
+        lines += [f"- {k} ({s})" if s != "" else f"- {k}" for k, s in _kw_pairs(data)]
     if data.get("questions"):
         lines += ["", "## ❓ Questions à explorer", ""]
         lines += [f"- {q}" for q in data["questions"]]
