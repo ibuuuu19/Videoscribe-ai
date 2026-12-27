@@ -6,16 +6,36 @@ Quand l'utilisateur replie le menu, au lieu de le faire disparaître, on garde u
 CSS pur + un petit script qui copie le libellé de chaque bouton dans son attribut `title`.
 S'applique uniquement sur grand écran (≥ 900 px) ; le mobile garde ses barres haut/bas.
 """
+import re
 import streamlit as st
 import streamlit.components.v1 as components
+
+def _nl_acc(light: bool = True):
+    """Couleur d'accent : celle choisie dans Paramètres › Général ; teal Netlify tant que l'accent est celui par défaut (bleu)."""
+    teal, tealh = ("#00A99D", "#008F85") if light else ("#2DD4BF", "#5EEAD4")
+    try:
+        c = str(st.session_state.get("cfg_accent") or "").strip().lower()
+    except Exception:
+        c = ""
+    if not re.fullmatch(r"#[0-9a-f]{6}", c) or c == "#2e6db4":
+        return teal, tealh
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    f = 0.82 if light else 1.25
+    h = "#%02x%02x%02x" % tuple(max(0, min(255, int(v * f))) for v in (r, g, b))
+    return c, h
+
+
+def _cta(c: str) -> str:
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return "#06201D" if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else "#FFFFFF"
+
 
 _S = 'html body .stApp section[data-testid="stSidebar"][data-collapsed="true"]'
 
 
 def inject(accent: str = "#00A99D", ink: str = "#0F1A2E", unread: int = 0) -> None:
     _dk = st.session_state.get("theme", "light") == "dark"
-    accent = "#2DD4BF" if _dk else "#00A99D"          # teal Netlify (l'accent de l'appelant est ignoré)
-    _acct = "#5EEAD4" if _dk else "#008F85"           # teal lisible pour texte / icône actifs
+    accent, _acct = _nl_acc(not _dk)                   # accent choisi dans Paramètres (teal par défaut)
     _hov = "rgba(255,255,255,.06)" if _dk else "rgba(15,26,46,.05)"
     _line = "rgba(255,255,255,.10)" if _dk else "rgba(15,26,46,.10)"
     badge = ""

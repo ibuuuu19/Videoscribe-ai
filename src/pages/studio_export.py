@@ -285,3 +285,4 @@ def render_export_tab(data: dict, user: str, tier: int) -> None:
         if has_batch:
             with cols[2]:
                 st.button(T("close_batch"), key="studio_close_batch", use_container_width=True, on_click=_close_batch)
+                

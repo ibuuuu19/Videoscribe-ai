@@ -298,3 +298,4 @@ def render_studio_panel(tier: int) -> None:
             _tile("sp_o_tr", T("chip_tr"), bool(ss.get("cfg_translate", True)), on_click=_flip, args=("cfg_translate",))
 
         st.markdown(f'<div class="sp-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Ces réglages s\'appliquent à votre prochaine analyse. Ils sont mémorisés pour ce compte.</span></div>', unsafe_allow_html=True)
+        
