@@ -14,6 +14,7 @@ Les tuiles utilisent des callbacks : un seul rerun par clic.
 from urllib.parse import quote
 
 import streamlit as st
+import re
 
 from src.ui.i18n import T, LANGS
 from src.ui.mobile import theme_tokens
@@ -33,6 +34,26 @@ _I = {
     "panel_open": '<rect x="3" y="4" width="18" height="16" rx="3.8"/><path d="M9 4v16"/>',
     "gauge": '<path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/>',
 }
+
+
+def _nl_acc(light: bool = True):
+    """Couleur d'accent : celle choisie dans Paramètres › Général ; teal Netlify tant que l'accent est celui par défaut (bleu)."""
+    teal, tealh = ("#00A99D", "#008F85") if light else ("#2DD4BF", "#5EEAD4")
+    try:
+        c = str(st.session_state.get("cfg_accent") or "").strip().lower()
+    except Exception:
+        c = ""
+    if not re.fullmatch(r"#[0-9a-f]{6}", c) or c == "#2e6db4":
+        return teal, tealh
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    f = 0.82 if light else 1.25
+    h = "#%02x%02x%02x" % tuple(max(0, min(255, int(v * f))) for v in (r, g, b))
+    return c, h
+
+
+def _cta(c: str) -> str:
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return "#06201D" if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else "#FFFFFF"
 
 
 def _mask(name: str, sw: float = 1.9) -> str:
@@ -58,7 +79,7 @@ def _css(tier: int = 3) -> None:
     tile = "#F4F7FC" if light else "rgba(255,255,255,.055)"
     tile_h = "#EAF1FB" if light else "rgba(255,255,255,.09)"
     panel = "#FFFFFF" if light else "rgba(255,255,255,.035)"
-    acc = "#00A99D" if light else "#2DD4BF"          # teal Netlify
+    acc = _nl_acc(light)[0]          # accent choisi (teal par défaut)
     ink_pill = "#0F1A2E" if light else "#F8FAFC"
     pill_fg = "#FFFFFF" if light else "#0B1220"
     r = []
@@ -79,7 +100,7 @@ def _css(tier: int = 3) -> None:
   gap:.2rem !important; box-shadow:none !important; }}
 html body .stApp .sp-head {{ display:flex; align-items:center; gap:13px; padding-bottom:1rem; }}
 html body .stApp .sp-logo {{ width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; flex:none; color:#fff;
-  background:{acc}; color:{"#fff" if light else "#06201D"}; box-shadow:none; }}
+  background:{acc}; color:{_cta(acc)}; box-shadow:none; }}
 html body .stApp .sp-t {{ font-family:'Sora',sans-serif; font-weight:800; font-size:1.12rem; letter-spacing:-.02em; color:{t["ink"]} !important; display:flex; align-items:center; gap:9px; flex-wrap:wrap; line-height:1.2; }}
 html body .stApp .sp-s {{ font-size:.8rem; color:{t["soft"]} !important; margin-top:.15rem; }}
 html body .stApp .sp-plan {{ font-size:.62rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; padding:.18rem .55rem; border-radius:999px;
@@ -101,7 +122,7 @@ html body .stApp [class*="st-key-sp_"] button p, html body .stApp [class*="st-ke
 html body .stApp [class*="st-key-sp_"] button:hover {{ background:{tile_h} !important; transform:translateY(-1px); }}
 html body .stApp [class*="st-key-sp_"] button[kind="primary"] {{ background:color-mix(in srgb,{acc} 13%,{tile}) !important; border-color:{acc} !important; color:{t["ink"]} !important; }}
 html body .stApp [class*="st-key-sp_"] button[kind="primary"]::after {{ content:"✓"; position:absolute; right:11px; top:12px; width:20px; height:20px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; background:{acc}; color:{"#fff" if light else "#06201D"}; font-size:.7rem; font-weight:900; }}
+  display:flex; align-items:center; justify-content:center; background:{acc}; color:{_cta(acc)}; font-size:.7rem; font-weight:900; }}
 {_P}.st-key-spg_one [class*="st-key-sp_"] button {{ min-height:62px !important; padding:0 44px 0 52px !important; align-items:center !important; }}
 html body .stApp .st-key-spg_one button::before {{ top:50% !important; margin-top:-12px; }}
 html body .stApp .st-key-spg_one button[kind="primary"]::after {{ top:50%; margin-top:-10px; }}
