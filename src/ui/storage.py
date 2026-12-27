@@ -118,7 +118,10 @@ def save_share(data, owner):
 def export_anki(data, filename):
     """Exporte les mots-clés et questions en format Anki (TSV)."""
     lines = []
-    for kw, _ in data.get("keywords", []):
+    for _k in (data.get("keywords") or []):
+        kw = str(_k[0] if isinstance(_k, (list, tuple)) and _k else _k).strip()
+        if not kw:
+            continue
         ans = next((n for n in data["notes"] if kw.split()[0].lower() in n.lower()), "")
         lines.append(f"{kw}\t{ans}")
     for q in data.get("questions", []):
@@ -186,4 +189,4 @@ if _use_database():
     load_favs = _db.load_favs
     toggle_fav = _db.toggle_fav
     load_shares = _db.load_shares
-    save_share = _db.save_share      # type: ignore[assignment] 
+    save_share = _db.save_share      # type: ignore[assignment]
