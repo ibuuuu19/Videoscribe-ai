@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
+import re
 import streamlit.components.v1 as _components
 
 from src.ui.components import ic
@@ -33,7 +34,7 @@ _CSS = """
 @P@[class*="st-key-vxc_l_"]:hover { transform:none; border-color:@line@ !important; }
 @P@[class*="st-key-vxc_"] .stDownloadButton > button,
 @P@[class*="st-key-vxc_"] .stButton > button { width:100% !important; min-height:44px !important; border-radius:999px !important; font-weight:700 !important; font-size:.88rem !important; letter-spacing:.01em; }
-@P@[class*="st-key-vxc_"] .stDownloadButton > button { background:@acc@ !important; color:@ctafg@ !important; border:0 !important; box-shadow:0 8px 20px rgba(0,169,157,.26) !important; }
+@P@[class*="st-key-vxc_"] .stDownloadButton > button { background:@acc@ !important; color:@ctafg@ !important; border:0 !important; box-shadow:0 8px 20px color-mix(in srgb,@acc@ 28%,transparent) !important; }
 @P@[class*="st-key-vxc_"] .stDownloadButton > button p { color:@ctafg@ !important; }
 @P@[class*="st-key-vxc_"] .stDownloadButton > button:hover { background:@acc2@ !important; transform:translateY(-1px); }
 @P@[class*="st-key-vxc_"] .stButton > button { background:transparent !important; color:@ink@ !important; border:1.5px solid @line@ !important; box-shadow:none !important; }
@@ -75,6 +76,26 @@ html body .stApp .vx-share-link { font-family:ui-monospace,Menlo,monospace; font
 """
 
 
+def _nl_acc(light: bool = True):
+    """Couleur d'accent : celle choisie dans Paramètres › Général ; teal Netlify tant que l'accent est celui par défaut (bleu)."""
+    teal, tealh = ("#00A99D", "#008F85") if light else ("#2DD4BF", "#5EEAD4")
+    try:
+        c = str(st.session_state.get("cfg_accent") or "").strip().lower()
+    except Exception:
+        c = ""
+    if not re.fullmatch(r"#[0-9a-f]{6}", c) or c == "#2e6db4":
+        return teal, tealh
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    f = 0.82 if light else 1.25
+    h = "#%02x%02x%02x" % tuple(max(0, min(255, int(v * f))) for v in (r, g, b))
+    return c, h
+
+
+def _cta(c: str) -> str:
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return "#06201D" if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else "#FFFFFF"
+
+
 def _keyed(key: str):
     try:
         return st.container(key=key)
@@ -85,12 +106,12 @@ def _keyed(key: str):
 def _inject_css() -> None:
     t = theme_tokens()
     light = st.session_state.get("theme", "light") == "light"
-    teal, tealh = ("#00A99D", "#008F85") if light else ("#2DD4BF", "#5EEAD4")
+    teal, tealh = _nl_acc(light)
     css = _CSS.replace("@P@", _P)
     for k, v in {"acc": teal, "acc2": tealh, "ink": t["ink"], "soft": t["soft"], "surface": t["surface"],
                  "surface2": t["surface2"], "line": t["line"], "shadow": "none",
                  "hbg": ("linear-gradient(180deg,#FFFFFF 0%,#E6F6F3 34%,#ECE8FB 68%,#FDEBF2 100%)" if light else "radial-gradient(600px 300px at 20% 0%,rgba(45,212,191,.20),transparent 65%),radial-gradient(600px 300px at 90% 10%,rgba(139,92,246,.20),transparent 65%),linear-gradient(180deg,#0B1220,#0E172B)"),
-                 "pillbg": "#0F1A2E" if light else "#F8FAFC", "pillfg": "#FFFFFF" if light else "#0B1220", "ctafg": "#FFFFFF" if light else "#06201D"}.items():
+                 "pillbg": "#0F1A2E" if light else "#F8FAFC", "pillfg": "#FFFFFF" if light else "#0B1220", "ctafg": _cta(teal)}.items():
         css = css.replace(f"@{k}@", v)
     st.markdown(css, unsafe_allow_html=True)
 
@@ -230,7 +251,7 @@ def render_export_tab(data: dict, user: str, tier: int) -> None:
                 if st.button("🎬 Générer la présentation", key="studio_gen_pres", use_container_width=True,
                              type="primary" if not st.session_state.get(pres_key) else "secondary"):
                     with st.spinner("Génération des slides…"):
-                        st.session_state[pres_key] = export_presentation(data, accent="#00A99D", theme=st.session_state.get("theme", "light"))
+                        st.session_state[pres_key] = export_presentation(data, accent=_nl_acc(st.session_state.get("theme", "light") == "light")[0], theme=st.session_state.get("theme", "light"))
                 if st.session_state.get(pres_key):
                     st.download_button(f"💾 {T('dl_presentation')}", st.session_state[pres_key].encode("utf-8"),
                                        file_name=f"presentation_{vid}.html", mime="text/html", use_container_width=True, key="vx_dl_pres")
