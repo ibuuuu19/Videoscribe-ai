@@ -196,6 +196,25 @@ _CSS = """
 .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stPopover"] button { min-height:2.6rem !important; padding:.2rem .6rem !important; }
 .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stIconMaterial"] { font-size:1.7rem !important; width:1.7rem !important; height:1.7rem !important; }
 .st-key-so_wrap .vsx-views { font-size:.95rem; }
+/* Commentaires : j'aime / répondre / merci / supprimer toujours sur UNE ligne (jamais empilés), même sur mobile */
+html body .stApp [class*="st-key-cx_"], html body .stApp [class*="st-key-cx_"][data-testid="stHorizontalBlock"] { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:flex-start !important; gap:.15rem !important; margin-left:44px; width:calc(100% - 44px) !important; }
+html body .stApp [class*="st-key-cx_"] > *, html body .stApp [class*="st-key-cx_"] [data-testid="stElementContainer"] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; margin:0 !important; }
+html body .stApp [class*="st-key-cx_"] .stButton > button { background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; min-height:2.3rem !important; padding:.15rem .6rem !important; border-radius:999px !important; color:var(--vsx-mut) !important; width:auto !important; }
+html body .stApp [class*="st-key-cx_"] .stButton > button p { display:inline !important; margin:0 !important; font-size:.88rem !important; font-weight:600 !important; color:inherit !important; }
+html body .stApp [class*="st-key-cx_"] .stButton > button [data-testid="stIconMaterial"] { font-size:1.35rem !important; width:1.35rem !important; height:1.35rem !important; }
+html body .stApp [class*="st-key-cl_on_"] .stButton > button, html body .stApp [class*="st-key-cl_on_"] .stButton > button * { color:#F91880 !important; }
+html body .stApp [class*="st-key-cx_"] .stButton > button:hover { background:rgba(29,155,240,.12) !important; color:#1D9BF0 !important; }
+html body .stApp [class*="st-key-cl_off_"] .stButton > button:hover { background:rgba(249,24,128,.12) !important; color:#F91880 !important; }
+@media (max-width: 768px) { html body .stApp [class*="st-key-cx_"] { margin-left:0 !important; width:100% !important; } }
+/* Sujets suivis / tendances : une seule rangée qui défile horizontalement (barre de défilement visible) */
+html body .stApp .st-key-tg_row, html body .stApp .st-key-utg_row, html body .stApp .st-key-tg_row[data-testid="stHorizontalBlock"], html body .stApp .st-key-utg_row[data-testid="stHorizontalBlock"] {
+  display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:flex-start !important; gap:.5rem !important;
+  overflow-x:auto !important; overflow-y:hidden !important; width:100% !important; padding:.2rem .1rem .65rem !important; scrollbar-width:thin; scrollbar-color:rgba(120,140,170,.55) transparent; -webkit-overflow-scrolling:touch; }
+html body .stApp .st-key-tg_row::-webkit-scrollbar, html body .stApp .st-key-utg_row::-webkit-scrollbar { height:6px; }
+html body .stApp .st-key-tg_row::-webkit-scrollbar-thumb, html body .stApp .st-key-utg_row::-webkit-scrollbar-thumb { background:rgba(120,140,170,.55); border-radius:99px; }
+html body .stApp .st-key-tg_row > *, html body .stApp .st-key-utg_row > *, html body .stApp .st-key-tg_row [data-testid="stElementContainer"], html body .stApp .st-key-utg_row [data-testid="stElementContainer"] { flex:0 0 auto !important; width:auto !important; min-width:0 !important; }
+html body .stApp .st-key-tg_row .stButton > button, html body .stApp .st-key-utg_row .stButton > button { white-space:nowrap !important; width:auto !important; min-height:2.3rem !important; padding:.2rem .9rem !important; border-radius:999px !important; font-size:.88rem !important; }
+html body .stApp .st-key-tg_row .stButton > button p, html body .stApp .st-key-utg_row .stButton > button p { white-space:nowrap !important; margin:0 !important; }
 @media (max-width: 640px) {
   .st-key-so_wrap [class*="st-key-pa_"] [data-testid="stIconMaterial"], .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stIconMaterial"] { font-size:1.7rem !important; width:1.7rem !important; height:1.7rem !important; }
   .st-key-so_wrap [class*="st-key-pa_"] button, .st-key-so_wrap [class*="st-key-tools_"] [data-testid="stPopover"] button { padding:.2rem .3rem !important; min-height:2.8rem !important; }
