@@ -28,6 +28,17 @@ def _first_sentence(text, max_len=190):
     return s
 
 
+def _kw_words(kws):
+    """Mots seuls, quel que soit le format (couple, triplet, chaîne)."""
+    out = []
+    for k in (kws or []):
+        w = k[0] if isinstance(k, (list, tuple)) and k else k
+        w = str(w).strip()
+        if w:
+            out.append(w)
+    return out
+
+
 def _studio_score(data):
     """Calcule un score de qualité du résumé (0-100)."""
     notes = data.get("notes", [])
@@ -96,7 +107,7 @@ def premium_progress_bar(progress: float, text: str = "", height: int = 12):
 
 def _studio_md(data):
     """Génère le rapport Studio complet en Markdown."""
-    kws = ", ".join([k for k, _ in data.get("keywords", [])[:10]]) or "—"
+    kws = ", ".join(_kw_words(data.get("keywords"))[:10]) or "—"
     txt = f"# {data.get('title', 'Résumé VideoScribe AI')}\n\n"
     txt += f"- Vidéo : https://youtu.be/{data.get('video_id')}\n- Date : {data.get('date')}\n"
     txt += f"- Langue : {data.get('lang', '').upper()}\n- Mots : {data.get('total_words', 0):,}\n- Mots-clés : {kws}\n\n"
@@ -142,7 +153,7 @@ def export_presentation(data):
 <div class="kicker">{_tt('slide_notes')} • {i}/{len(notes)}</div><h2 class="h2">§ {i}</h2>
 <p class="body">{_html.escape(_short(note, 400))}</p></section>""")
     if keywords:
-        pills = "".join(f'<span class="pill">{_html.escape(str(k))}</span>' for k, _ in keywords[:12])
+        pills = "".join(f'<span class="pill">{_html.escape(str(k))}</span>' for k in _kw_words(keywords)[:12])
         slides.append(f"""<section class="slide"><div class="orb o1"></div><div class="orb o2"></div>
 <div class="kicker">{_tt('slide_keywords')}</div><h2 class="h2">{_tt('res_kw')}</h2>
 <div class="pills">{pills}</div></section>""")
