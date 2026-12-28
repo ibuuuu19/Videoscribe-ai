@@ -92,8 +92,8 @@ html body .stApp .st-key-vsnav .st-key-ln_theme button{{width:40px !important;he
   html body .stApp div[data-testid="stMainBlockContainer"], html body .stApp section.main > div.block-container{{padding-top:7.2rem !important;}}
   {V}{{padding:.45rem 0 .5rem !important;}}
   {V} [data-testid="stHorizontalBlock"]{{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 .7rem;row-gap:.3rem !important;}}
-  {V} [data-testid="stColumn"]:nth-child(1){{grid-column:1 / 4;grid-row:1;}}
-  {V} [data-testid="stColumn"]:nth-child(7){{grid-column:4;grid-row:1;margin-left:0;justify-self:end;}}
+  {V} [data-testid="stColumn"]:nth-child(1){{grid-column:1 / 3;grid-row:1;}}
+  {V} [data-testid="stColumn"]:nth-child(7){{grid-column:3 / 5;grid-row:1;margin-left:0;justify-self:end;}}
   {V} [data-testid="stColumn"]:nth-child(8){{grid-column:5;grid-row:1;justify-self:end;}}
   {V} [data-testid="stColumn"]:nth-child(2){{grid-column:1;grid-row:2;}}
   {V} [data-testid="stColumn"]:nth-child(3){{grid-column:2;grid-row:2;}}
@@ -105,8 +105,10 @@ html body .stApp .st-key-vsnav .st-key-ln_theme button{{width:40px !important;he
   html body .stApp .st-key-vsnav .stButton > button{{width:100% !important;padding:.4rem .2rem !important;justify-content:center;}}
   html body .stApp .st-key-vsnav .stButton > button p, html body .stApp .st-key-vsnav [data-testid="stPopover"] button p{{font-size:.74rem !important;}}
   html body .stApp .st-key-vsnav [data-testid="stPopover"] button{{padding:.4rem .2rem !important;width:100% !important;justify-content:center;}}
-  html body .stApp .st-key-vsnav .st-key-ln_register button{{width:auto !important;padding:.5rem .9rem !important;}}
-  html body .stApp .st-key-vsnav .st-key-ln_register button p{{font-size:.76rem !important;}}
+  html body .stApp .st-key-vsnav .st-key-ln_register button{{width:auto !important;max-width:100% !important;padding:.5rem .7rem !important;white-space:nowrap !important;}}
+  html body .stApp .st-key-vsnav .st-key-ln_register button p{{font-size:.74rem !important;white-space:nowrap !important;}}
+  html body .stApp .vsn-brand i{{display:none;}}
+  html body .stApp .st-key-vsnav .st-key-ln_theme{{width:auto !important;}}
   html body .stApp .st-key-vsnav .st-key-ln_theme button{{width:38px !important;height:38px !important;}}
 }}
 </style>""", unsafe_allow_html=True)
