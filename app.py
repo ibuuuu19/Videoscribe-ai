@@ -226,6 +226,15 @@ def get_summarizer(model_key):
 
 st.set_page_config(page_title="VideoScribe AI", layout="wide",
 page_icon=str(LOGO_FILE) if LOGO_FILE.exists() else "🖊️")
+import streamlit.components.v1 as components
+components.html("""<script>
+(function(){var d=window.parent.document;
+if(!d.querySelector('link[rel="apple-touch-icon"]')){
+  var l=d.createElement('link');l.rel='apple-touch-icon';l.sizes='180x180';
+  l.href='/app/static/apple-touch-icon.png';d.head.appendChild(l);}
+})();
+</script>""", height=0)
+
 # ── Anti-traduction automatique de Chrome ──
 # Streamlit déclare <html lang="en"> alors que l'app est en français → Chrome propose/applique « Traduire en français »
 # et la traduction casse le DOM de React (page blanche, « Stop » qui reste affiché alors que le serveur a fini en 0,2 s).
