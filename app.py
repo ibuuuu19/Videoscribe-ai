@@ -226,12 +226,20 @@ def get_summarizer(model_key):
 
 st.set_page_config(page_title="VideoScribe AI", layout="wide",
 page_icon=str(LOGO_FILE) if LOGO_FILE.exists() else "🖊️")
+
+# ═══════════════ Fixe l'icône Apple Touch (iOS) ═══════════════
 import streamlit.components.v1 as components
 components.html("""<script>
-(function(){var d=window.parent.document;
-if(!d.querySelector('link[rel="apple-touch-icon"]')){
-  var l=d.createElement('link');l.rel='apple-touch-icon';l.sizes='180x180';
-  l.href='/app/static/apple-touch-icon.png';d.head.appendChild(l);}
+(function(){
+  var href='/app/static/apple-touch-icon.png?v=2';
+  function apply(doc){
+    try{
+      doc.querySelectorAll('link[rel="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"]').forEach(function(n){n.remove();});
+      var l=doc.createElement('link'); l.rel='apple-touch-icon'; l.sizes='180x180'; l.href=href; doc.head.appendChild(l);
+    }catch(e){}
+  }
+  apply(window.parent.document);
+  try{ apply(window.top.document); }catch(e){}
 })();
 </script>""", height=0)
 
